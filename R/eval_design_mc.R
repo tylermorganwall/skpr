@@ -1524,18 +1524,8 @@ eval_design_mc = function(
     } else {
       attr(results, "I") = NA_real_
     }
-    deffic = DOptimalityBlocked(model_matrix_cor, blockedVar = V)
-    if (!is.infinite(deffic)) {
-      attr(results, "D") = 100 *
-        DOptimalityBlocked(model_matrix_cor, blockedVar = V)^(1 /
-          ncol(model_matrix_cor)) /
-        nrow(model_matrix_cor)
-    } else {
-      attr(results, "D") = 100 *
-        DOptimalityBlockedLog(model_matrix_cor, blockedVar = V)^(1 /
-          ncol(model_matrix_cor)) /
-        nrow(model_matrix_cor)
-    }
+    attr(results, "D") = 100 *
+      DOptimalityBlockedLog(model_matrix_cor, blockedVar = V)
   }
   if (alpha_adjust) {
     attr(results, "null_pvals") = attr(nullresults, "pvals")

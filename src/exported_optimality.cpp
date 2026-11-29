@@ -24,7 +24,7 @@ double DOptimalityBlocked(const Eigen::MatrixXd& currentDesign, const Eigen::Mat
 // [[Rcpp::export]]
 double DOptimalityBlockedLog(const Eigen::MatrixXd& currentDesign, const Eigen::MatrixXd& blockedVar) {
   Eigen::MatrixXd XtX = currentDesign.transpose() * blockedVar.householderQr().solve(currentDesign);
-  return(exp(XtX.llt().matrixL().toDenseMatrix().diagonal().array().log().sum()));
+  return(exp(XtX.completeOrthogonalDecomposition().logAbsDeterminant() / currentDesign.cols()) / currentDesign.rows());
 }
 
 

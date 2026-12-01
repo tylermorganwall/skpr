@@ -38,6 +38,7 @@ jobs:
           cov <- covr::package_coverage(quiet = FALSE)
           print(cov)
           covr::badge(cov, "coverage.svg")
+          covr::report(cov, file = "coverage.html", browse = FALSE)
         shell: Rscript {0}
 
       - name: Publish coverage badge

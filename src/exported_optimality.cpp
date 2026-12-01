@@ -64,7 +64,7 @@ double DOptimalityBlockedLog(const Eigen::MatrixXd& currentDesign, const Eigen::
 
   // V = L L' gives X' V^-1 X = (L^-1 X)' (L^-1 X). Factor the
   // whitened design directly to avoid squaring its condition number.
-  whitened_design = covariance_cholesky.matrixL().solveInPlace(whitened_design);
+  covariance_cholesky.matrixL().solveInPlace(whitened_design);
   if (!whitened_design.allFinite()) {
     Rcpp::stop("skpr: blocked D-efficiency whitening exceeded numerical range.");
   }

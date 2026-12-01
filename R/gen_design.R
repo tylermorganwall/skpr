@@ -889,9 +889,7 @@ gen_design = function(
       augmentdesign$Block1 = NULL
     }
     if (
-      any(
-        sort(augmentdesign) != sort(candidateset)
-      )
+      !identical(sort(colnames(augmentdesign)), sort(colnames(candidateset)))
     ) {
       stop(
         "skpr: Column names for augmented design and candidate set must be equal."

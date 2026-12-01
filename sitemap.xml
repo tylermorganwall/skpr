@@ -7,11 +7,9 @@
 <url><loc>https://tylermorganwall.github.io/skpr/reference/aliasmodel.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/anticoef_from_delta.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/anticoef_from_delta_surv.html</loc></url>
-<url><loc>https://tylermorganwall.github.io/skpr/reference/blockingstructure.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/build_code_pane_html.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/calc_conservative_anticoef.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/calc_interaction_degrees.html</loc></url>
-<url><loc>https://tylermorganwall.github.io/skpr/reference/calcblocksizes.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/calcnoncentralparam.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/calculate_block_nesting.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/calculate_degrees_of_freedom.html</loc></url>
@@ -50,7 +48,6 @@
 <url><loc>https://tylermorganwall.github.io/skpr/reference/generate_factor_input_panel.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/generate_noise_block.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/generate_optimality_results.html</loc></url>
-<url><loc>https://tylermorganwall.github.io/skpr/reference/genhypmatrix.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/genparammatrix.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/get_attribute.html</loc></url>
 <url><loc>https://tylermorganwall.github.io/skpr/reference/get_block_groups.html</loc></url>

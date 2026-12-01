@@ -30,7 +30,8 @@ gen_design(
   add_blocking_columns = FALSE,
   randomized = TRUE,
   advancedoptions = NULL,
-  timer = NULL
+  timer = NULL,
+  covariates = NULL
 )
 ```
 
@@ -60,7 +61,8 @@ gen_design(
 
 - trials:
 
-  The number of runs in the design.
+  The number of runs in the design. Can be omitted when `covariates` is
+  supplied.
 
 - splitplotdesign:
 
@@ -168,17 +170,17 @@ gen_design(
 
 - high_resolution_candidate_set:
 
-  Default `NA`. If you have continuous numeric terms and disallowed
-  combinations, the closed-form I-optimality value cannot be calculated
-  and must be approximated by numeric integration. This requires
-  sampling the allowed space densely, but most candidate sets will
-  provide a sparse sampling of allowable points. To work around this,
-  skpr will generate a convex hull of the numeric terms for each unique
-  combination of categorical factors to generate a dense sampling of the
-  space and cache that value internally, but this is a slow calculation
-  and does not support non-convex candidate sets. To speed up moment
-  matrix calculation, pass a higher resolution version of your candidate
-  set here with the disallowed combinations already applied.
+  Default `NA`. A data frame of prediction points in the original factor
+  units for I-optimality. For free and fixed-covariate searches, a
+  complete grid gives equal weight to each supplied row. Repeating rows
+  increases their weight. Include all modeled treatment and covariate
+  columns to specify their joint distribution. The search still assigns
+  treatments from `candidateset`. By default, ordinary searches use
+  closed-form moments when available and otherwise integrate over the
+  convex hull for each combination of categorical levels. A supplied
+  grid can describe a nonconvex prediction region. The I criterion
+  averages fitted-mean prediction variance over this region, retaining
+  all cross-moments in the coding used for the design search.
 
 - parallel:
 
@@ -217,25 +219,51 @@ gen_design(
   the aliasing matrix when calculating optimality tie-breakers),
   `alias_tie_tolerance` (the smallest absolute difference in the
   optimality criterion where designs are considered equal before
-  considering the aliasing structure),
-  ``` alias_compare`` (which if set to FALSE turns off alias tie breaking completely),  ```aliasmodel`(provided if the user does not want to calculate Alias-optimality using all`aliaspower`interaction terms), and`progressBarUpdater“
-  (a function called in non-parallel optimal searches that can be used
-  to update an external progress bar). Finally, there's
-  `g_efficiency_method`, which sets the method used to calculate
-  G-efficiency (default is "random" for a random Monte Carlo sampling of
-  the design space, "optim" for to use simulated annealing, or "custom"
-  to explicitly define the points in the design space, which is the
-  fastest method and the only way to calculate prediction variance with
-  disallowed combinations). With this, there's also
-  \`g_efficiency_samples\`, which specifies the number of random samples
-  (default 1000 if \`g_efficiency_method = "random"\`), attempts at
-  simulated annealing (default 1 if \`g_efficiency_method = "optim"\`),
-  or a data.frame defining the exact points of the design space if
-  \`g_efficiency_method = "custom"\`.
+  considering the aliasing structure), `alias_compare` (which if set to
+  FALSE turns off alias tie breaking completely), `aliasmodel` (provided
+  if the user does not want to calculate Alias-optimality using all
+  `aliaspower` interaction terms), and `progressBarUpdater` (a function
+  called in non-parallel optimal searches that can be used to update an
+  external progress bar). For independent runs, G-optimal exchange
+  minimizes the largest prediction variance over the supplied
+  candidates. With fixed covariates, the prediction region pairs each
+  observed covariate profile with every treatment candidate. By default
+  a G-optimal design reports G-efficiency on this same region.
+  `g_efficiency_method` controls the reported diagnostic and accepts
+  "random", "optim", or "custom". The companion option
+  `g_efficiency_samples` specifies the number of random samples (default
+  1000 if `g_efficiency_method = "random"`), attempts at simulated
+  annealing (default 1 if `g_efficiency_method = "optim"`), or a
+  data.frame defining the exact points of the design space if
+  `g_efficiency_method = "custom"`.
 
 - timer:
 
   Deprecated: Use `progress` instead.
+
+- covariates:
+
+  Default `NULL`. A data frame of fixed numeric or categorical
+  covariates, with one row per trial in run order. Put controllable
+  factors in `candidateset` and give the two data frames distinct column
+  names. The search chooses a treatment for each row. Use the right-hand
+  side of the model you plan to fit. For example, `~ treatment` scores
+  treatment alone, and `~ treatment + row` also adjusts for row. A dot
+  includes columns from both data frames. All fixed columns are returned
+  in run order, including identifiers and other fields omitted from the
+  model. The search uses the requested factor contrasts. Numeric
+  predictors in formula transformations retain their original units.
+  Models without an intercept or with omitted lower-order interaction
+  terms also use the original numeric units, since centering can change
+  the fitted model in those cases. A treatment transformation must give
+  the same values on the candidate grid and the assigned runs. For
+  example, use `I(dose^2)` for a quadratic term. Both settings of
+  `randomized` preserve the covariate rows. This option applies to
+  unblocked designs without augmentation. For I-optimality, the default
+  prediction region crosses the observed covariate rows with the
+  treatment candidates. A treatment-only `high_resolution_candidate_set`
+  replaces the treatment grid in this cross. A complete prediction grid
+  specifies the covariate weights as well.
 
 ## Value
 
@@ -265,6 +293,16 @@ design = gen_design(candidateset = basic_candidates, model = ~x1 + x2, trials = 
 
 #We can also use the dot formula to automatically use all of the terms in the model:
 design = gen_design(candidateset = basic_candidates, model = ~., trials = 11)
+
+#Assign treatments to eight wells, accounting for plate row and column.
+wells = expand.grid(row = factor(c("A", "B")), column = 1:4)
+plate = gen_design(data.frame(treatment = c(-1, 1)), ~treatment + row + column,
+                  covariates = wells)
+xtabs(~row + treatment, plate)
+#>    treatment
+#> row -1 1
+#>   A  2 2
+#>   B  2 2
 
 #Here we add categorical factors, specified by using "as.factor" in expand.grid:
 categorical_candidates = expand.grid(a = c(-1, 1),
@@ -307,74 +345,74 @@ quad_candidates = expand.grid(a = c(1, 0, -1), b = c(-1, 0, 1), c = c("A", "B", 
 
 gen_design(quad_candidates, ~a + b + I(a^2) + I(b^2) + a * b * c, 20)
 #>     a  b c
-#> 1   1 -1 B
-#> 2  -1 -1 B
-#> 3  -1 -1 C
-#> 4  -1  1 A
-#> 5  -1  1 B
-#> 6  -1 -1 A
-#> 7   1 -1 A
-#> 8   0 -1 B
-#> 9   1  1 B
-#> 10  1 -1 C
-#> 11  1  1 A
-#> 12 -1  1 C
+#> 1  -1  1 C
+#> 2  -1  1 B
+#> 3   1 -1 A
+#> 4   0 -1 B
+#> 5  -1  1 A
+#> 6   1 -1 C
+#> 7  -1 -1 A
+#> 8   1  1 A
+#> 9  -1 -1 B
+#> 10 -1  1 A
+#> 11  1 -1 A
+#> 12  1  1 C
 #> 13  0  0 C
-#> 14 -1  1 A
-#> 15  1  1 C
-#> 16  0  1 B
-#> 17  1 -1 A
-#> 18 -1  0 B
-#> 19  1  1 A
-#> 20  1  0 B
+#> 14  0  1 B
+#> 15  1  1 B
+#> 16  1 -1 B
+#> 17  1  0 B
+#> 18  1  1 A
+#> 19 -1  0 B
+#> 20 -1 -1 C
 
 #The optimality criterion can also be changed:
 gen_design(quad_candidates, ~a + b + I(a^2) + I(b^2) + a * b * c, 20,
           optimality = "I", repeats = 10)
 #>     a  b c
-#> 1  -1  1 C
-#> 2   0  0 C
-#> 3   1 -1 C
-#> 4   1 -1 A
+#> 1   1  1 A
+#> 2  -1 -1 A
+#> 3   1 -1 A
+#> 4   0 -1 B
 #> 5  -1  1 A
-#> 6  -1 -1 C
-#> 7   1  1 C
-#> 8  -1  1 B
-#> 9  -1  0 B
-#> 10  1 -1 B
-#> 11  1  0 B
+#> 6   1  1 C
+#> 7   1 -1 C
+#> 8   1 -1 B
+#> 9   0  0 A
+#> 10 -1 -1 B
+#> 11 -1  1 C
 #> 12  1  1 B
-#> 13  0  0 A
-#> 14  1  1 A
-#> 15 -1 -1 A
-#> 16  0  0 A
-#> 17  0  0 C
+#> 13 -1 -1 C
+#> 14  0  0 C
+#> 15 -1  1 B
+#> 16  1  0 B
+#> 17  0  0 A
 #> 18  0  1 B
-#> 19  0 -1 B
-#> 20 -1 -1 B
+#> 19 -1  0 B
+#> 20  0  0 C
 gen_design(quad_candidates, ~a + b + I(a^2) + I(b^2) + a * b * c, 20,
           optimality = "A", repeats = 10)
 #>     a  b c
-#> 1  -1 -1 B
-#> 2   1  1 C
-#> 3   1 -1 B
-#> 4   1 -1 A
-#> 5  -1  0 C
-#> 6   1 -1 C
-#> 7   1  0 C
-#> 8  -1 -1 A
-#> 9  -1 -1 C
-#> 10 -1  1 A
-#> 11  0  0 B
-#> 12  0  0 B
-#> 13  1  1 A
-#> 14  0  1 C
-#> 15  0  0 A
-#> 16  1  1 B
-#> 17  0  1 A
-#> 18  0 -1 C
-#> 19 -1  1 B
-#> 20 -1  1 C
+#> 1  -1  1 A
+#> 2  -1 -1 C
+#> 3   1  1 A
+#> 4  -1  1 B
+#> 5   1  1 C
+#> 6   0  0 A
+#> 7   0  0 B
+#> 8  -1 -1 B
+#> 9  -1 -1 A
+#> 10  1  1 B
+#> 11  1 -1 A
+#> 12  1 -1 B
+#> 13 -1  1 C
+#> 14  0 -1 C
+#> 15 -1  0 C
+#> 16  1 -1 C
+#> 17  1  0 C
+#> 18  0  0 B
+#> 19 -1  0 A
+#> 20  0  1 C
 
 #A blocked design can be generated by specifying the `blocksizes` argument. Passing a single
 #number will create designs with blocks of that size, while passing multiple values in a list
@@ -383,27 +421,27 @@ gen_design(quad_candidates, ~a + b + I(a^2) + I(b^2) + a * b * c, 20,
 #Specify a single layer
 gen_design(quad_candidates, ~a + b + c, 21, blocksizes=3, add_blocking_column=TRUE)
 #>    Block1  a  b c
-#> 1       1  1  1 A
+#> 1       1 -1  1 A
 #> 2       1  1  1 B
-#> 3       1 -1 -1 C
-#> 4       2 -1  1 B
-#> 5       2  1 -1 C
-#> 6       2 -1  1 A
-#> 7       3  1 -1 B
-#> 8       3 -1 -1 A
-#> 9       3  1  1 C
-#> 10      4  1  1 A
-#> 11      4  1  1 B
-#> 12      4 -1 -1 C
-#> 13      5 -1  1 C
-#> 14      5  1 -1 A
-#> 15      5 -1 -1 B
-#> 16      6 -1  1 A
-#> 17      6  1 -1 B
-#> 18      6  1  1 C
-#> 19      7  1 -1 A
-#> 20      7 -1  1 B
-#> 21      7  1  1 C
+#> 3       1  1 -1 C
+#> 4       2  1  1 C
+#> 5       2 -1 -1 A
+#> 6       2 -1 -1 B
+#> 7       3 -1  1 A
+#> 8       3 -1 -1 C
+#> 9       3  1 -1 B
+#> 10      4  1 -1 A
+#> 11      4 -1  1 B
+#> 12      4 -1  1 C
+#> 13      5 -1 -1 C
+#> 14      5  1 -1 B
+#> 15      5  1  1 A
+#> 16      6 -1  1 B
+#> 17      6 -1 -1 C
+#> 18      6  1 -1 A
+#> 19      7 -1 -1 B
+#> 20      7  1  1 C
+#> 21      7 -1 -1 A
 
 #Manually specify the block sizes for a single layer, must add to `trials``
 gen_design(quad_candidates, ~a + b + c, 21, blocksizes=c(4,3,2,3,3,3,3),
@@ -461,27 +499,27 @@ gen_design(quad_candidates, ~a + b + c, 21, blocksizes=list(7,3),
 gen_design(quad_candidates, ~a + b + c, 21, blocksizes=list(7,c(4,3,2,3,3,3,3)),
           add_blocking_column=TRUE)
 #>    Block1 Block2  a  b c
-#> 1       1      1  1  1 A
+#> 1       1      1 -1 -1 C
 #> 2       1      1  1  1 B
-#> 3       1      1 -1 -1 B
-#> 4       1      1 -1 -1 C
-#> 5       1      2 -1  1 C
-#> 6       1      2 -1  1 A
-#> 7       1      2  1 -1 B
-#> 8       2      3  1  1 A
-#> 9       2      3 -1 -1 B
-#> 10      2      4  1  1 C
-#> 11      2      4 -1  1 B
+#> 3       1      1  1 -1 C
+#> 4       1      1 -1  1 A
+#> 5       1      2  1 -1 A
+#> 6       1      2 -1  1 B
+#> 7       1      2 -1  1 C
+#> 8       2      3 -1  1 C
+#> 9       2      3  1 -1 A
+#> 10      2      4  1 -1 B
+#> 11      2      4  1  1 C
 #> 12      2      4 -1 -1 A
-#> 13      2      5  1 -1 C
-#> 14      2      5 -1  1 B
-#> 15      3      5 -1  1 A
-#> 16      3      6  1  1 B
-#> 17      3      6 -1 -1 A
-#> 18      3      6  1 -1 C
-#> 19      3      7  1 -1 A
-#> 20      3      7  1 -1 B
-#> 21      3      7 -1  1 C
+#> 13      2      5 -1 -1 B
+#> 14      2      5  1  1 A
+#> 15      3      5  1 -1 C
+#> 16      3      6 -1  1 A
+#> 17      3      6  1  1 B
+#> 18      3      6 -1 -1 C
+#> 19      3      7  1  1 C
+#> 20      3      7 -1  1 A
+#> 21      3      7 -1 -1 B
 
 #A split-plot design can be generated by first generating an optimal blocking design using the
 #hard-to-change factors and then using that as the input for the split-plot design.
@@ -651,7 +689,7 @@ get_attribute(design)
 #> 
 #> $model
 #> ~x1 + x2
-#> <environment: 0x5a94d6c3c4f0>
+#> <environment: 0x61638132f208>
 #> 
 
 #A correlation color map can be produced by calling the plot_correlation command with the output

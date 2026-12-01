@@ -228,7 +228,9 @@ Evaluates the power of a design with Monte Carlo simulation. Data is
 simulated and then fit with a generalized linear model, and the fraction
 of simulations in which a parameter is significant (its p-value,
 according to the fit function used, is less than the specified `alpha`)
-is the estimate of power for that parameter.
+is the estimate of power for that parameter. An unavailable effect
+p-value is stored as `NA` in the `effect_pvals` attribute. It
+contributes no rejection to effect power, whose denominator is `nsim`.
 
 First, if `blocking = TURE`, the random noise from blocking is generated
 with `rnorm`. Each block gets a single sample of Gaussian random noise,

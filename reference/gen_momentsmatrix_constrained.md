@@ -1,9 +1,9 @@
-# Approximate continuous moment matrix over a numeric bounding box
+# Calculate the prediction-region moments for an I-optimal search
 
-Treats the min–max range of each numeric column as a bounding box and
-samples points uniformly to approximate the integral of the outer
-product of the model terms, weighted by whether the point is on the
-edge.
+Builds the I-optimality moment matrix from the supplied prediction rows
+or from numerical integration over the feasible region at each factor
+level. All model-column products contribute, including categorical
+interactions.
 
 ## Usage
 
@@ -12,7 +12,8 @@ gen_momentsmatrix_constrained(
   candidate_set,
   formula = ~.,
   n_samples_per_dimension = 10,
-  user_provided_high_res_candidateset = FALSE
+  user_provided_high_res_candidateset = FALSE,
+  contrastslist = NULL
 )
 ```
 
@@ -20,18 +21,27 @@ gen_momentsmatrix_constrained(
 
 - candidate_set:
 
-  Candidate set
+  Prediction points on the same numeric scale as the search.
 
 - formula:
 
-  Default `~ .`. Model formula specifying the terms.
+  Default `~.`. Model formula specifying the terms.
 
 - n_samples_per_dimension:
 
   Default `10`. Number of samples to take per dimension when
   interpolating inside the convex hull.
 
+- user_provided_high_res_candidateset:
+
+  Default `FALSE`. Use equal weight per supplied row instead of
+  interpolating the convex hull.
+
+- contrastslist:
+
+  Default `NULL`. Named factor contrasts from the search. The default
+  uses simplex contrasts.
+
 ## Value
 
-A matrix of size `p x p` (where `p` is the number of columns in the
-model matrix), approximating the continuous moment matrix.
+A square moment matrix in model-column order.

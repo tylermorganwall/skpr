@@ -15,7 +15,7 @@ Returns a data frame of parameter powers."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">skpr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.9.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -222,7 +222,9 @@ coefficients manually, do so in the order the parameters appear in the model mat
     <p>Evaluates the power of a design with Monte Carlo simulation. Data is simulated and then fit
 with a generalized linear model, and the fraction of simulations in which a parameter
 is significant (its p-value, according to the fit function used, is less than the specified <code>alpha</code>)
-is the estimate of power for that parameter.</p>
+is the estimate of power for that parameter.
+An unavailable effect p-value is stored as <code>NA</code> in the <code>effect_pvals</code> attribute.
+It contributes no rejection to effect power, whose denominator is <code>nsim</code>.</p>
 <p>First, if <code>blocking = TURE</code>, the random noise from blocking is generated with <code>rnorm</code>.
 Each block gets a single sample of Gaussian random noise, with a variance as specified in
 <code>varianceratios</code>,

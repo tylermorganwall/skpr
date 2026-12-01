@@ -70,5 +70,5 @@ power_output = eval_design(designcoffee, model = ~cost + size + type,
 
 get_optimality(power_output)
 #>          D         I        A            G   T        E    Alias
-#> 1 99.09996 0.2224214 98.21557 Not Computed 203 22.79472 19.72452
+#> 1 99.09996 0.2224214 98.21557 Not Computed 203 22.79472 18.42561
 ```

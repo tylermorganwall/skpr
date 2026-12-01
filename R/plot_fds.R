@@ -134,7 +134,7 @@ plot_fds = function(
             vjust = -0.25,
             size = 6,
             color = "black",
-            fontface = "bold",
+            fontface = "bold"
           ) +
           ggplot2::scale_x_continuous(
             limits = c(0, 1),
@@ -151,7 +151,7 @@ plot_fds = function(
           ggplot2::theme_minimal() +
           ggplot2::theme(margins = ggplot2::unit(c(20, 20, 20, 20), "points")) +
           ggplot2::theme(text = ggplot2::element_text(size = 24)) +
-          ggplot2::coord_cartesian(clip = F)
+          ggplot2::coord_cartesian(clip = FALSE)
       }
       if (requireNamespace("gridExtra", quietly = TRUE)) {
         do.call(
@@ -249,9 +249,8 @@ plot_fds = function(
   )
   contrastslist = contrast_info$contrastslist
   contrastslist_cormat = contrast_info$contrastslist_cormat
-  classvector = sapply(lapply(design, unique), class) == "factor"
 
-  if (is.na(candidate_set)) {
+  if (!is.data.frame(candidate_set)) {
     candidate_set = attr(skpr_output, "candidate_set")
   }
   if (is.null(candidate_set)) {
@@ -259,7 +258,6 @@ plot_fds = function(
       "If design was not originally generated with skpr, you must provide a `candidate_set` to compute fraction of design space plots."
     )
   }
-  normalized_candidate_set = normalize_design(candidate_set)
 
   candset_verts = candidate_set
   for (i in seq_len(ncol(candset_verts))) {
@@ -282,25 +280,27 @@ plot_fds = function(
 
   #Need to generate this here
   Iopt = attr(skpr_output, "I")
-  if (is.na(Iopt)) {
-    moment_matrix = get_moment_matrix(
-      design = design,
-      candidate_set_normalized = normalized_candidate_set,
-      factors = factors,
-      classvector = classvector,
-      model = model,
-      moment_sample_density = moment_sample_density,
-      high_resolution_candidate_set = high_resolution_candidate_set
+  if (
+    new_model ||
+      is.data.frame(high_resolution_candidate_set) ||
+      !length(Iopt) ||
+      is.na(Iopt)
+  ) {
+    model = terms(model, data = design)
+    model_matrix_cor = model.matrix(
+      model,
+      normalize_design(design),
+      contrasts.arg = temp_contrasts_list
     )
-    if (!new_model) {
-      model_matrix_cor = attr(skpr_output, "model_matrix_cor")
-    } else {
-      model_matrix_cor = model.matrix(
-        model,
-        data = design,
-        contrasts.arg = temp_contrasts_list
-      )
-    }
+    attr(design, "candidate_set") = candidate_set
+    moment_matrix = evaluation_moments(
+      design,
+      model,
+      model_matrix_cor,
+      temp_contrasts_list,
+      moment_sample_density,
+      high_resolution_candidate_set
+    )
     Iopt = calculate_i_optimality_safe(
       model_matrix_cor,
       moment_matrix,
@@ -323,7 +323,7 @@ plot_fds = function(
   ]
   if (length(factornames) > 0) {
     contrastlist = list()
-    for (name in 1:length(factornames)) {
+    for (name in seq_along(factornames)) {
       contrastlist[[factornames[name]]] = "contr.sum"
     }
   } else {
@@ -356,7 +356,7 @@ plot_fds = function(
   vals_interior = diag(samplemm %*% testcor %*% t(samplemm))
 
   vars = c(spv_verts, vals_interior)
-  varsordered = vars[order(vars)]
+  varsordered = sort(vars)
   meanindex = which(
     abs(mean(varsordered) - varsordered) ==
       min(abs(mean(varsordered) - varsordered))
@@ -418,7 +418,7 @@ plot_fds = function(
         vjust = -0.25,
         size = 6,
         color = "black",
-        fontface = "bold",
+        fontface = "bold"
       ) +
       ggplot2::scale_x_continuous(
         limits = c(0, 1),
@@ -435,7 +435,7 @@ plot_fds = function(
       ggplot2::theme_minimal() +
       ggplot2::theme(margins = ggplot2::unit(c(20, 20, 20, 20), "points")) +
       ggplot2::theme(text = ggplot2::element_text(size = 24)) +
-      ggplot2::coord_cartesian(clip = F)
+      ggplot2::coord_cartesian(clip = FALSE)
     print(plot_obj)
     return(invisible(varsorderedscaled))
   }

@@ -74,6 +74,8 @@
 #' with a generalized linear model, and the fraction of simulations in which a parameter
 #' is significant (its p-value, according to the fit function used, is less than the specified \code{alpha})
 #' is the estimate of power for that parameter.
+#' An unavailable effect p-value is stored as `NA` in the `effect_pvals` attribute.
+#' It contributes no rejection to effect power, whose denominator is `nsim`.
 #'
 #'First, if \code{blocking = TURE}, the random noise from blocking is generated with \code{rnorm}.
 #'Each block gets a single sample of Gaussian random noise, with a variance as specified in
@@ -284,7 +286,7 @@ eval_design_mc = function(
   if (!firth || glmfamily != "binomial") {
     method = "glm.fit"
   } else {
-    if (!(length(find.package("mbest", quiet = TRUE)) > 0)) {
+    if (length(find.package("mbest", quiet = TRUE)) == 0L) {
       stop(
         "skpr: Firth correction requires installation of the `mbest` package."
       )
@@ -412,6 +414,10 @@ eval_design_mc = function(
       control = control,
       ...
     )
+    if (calceffect) {
+      null_effect_pvals = attr(nullresults, "effect_pvals")
+      null_effect_pvals[is.na(null_effect_pvals)] = 1
+    }
     if (attr(terms.formula(model, data = design), "intercept") == 1) {
       alpha_parameter = c(
         alpha,
@@ -423,7 +429,7 @@ eval_design_mc = function(
           alpha_effect = c(
             alpha,
             apply(
-              attr(nullresults, "effect_pvals"),
+              null_effect_pvals,
               2,
               quantile,
               probs = alpha
@@ -431,7 +437,7 @@ eval_design_mc = function(
           )
         } else {
           alpha_effect = apply(
-            attr(nullresults, "effect_pvals"),
+            null_effect_pvals,
             2,
             quantile,
             probs = alpha
@@ -449,7 +455,7 @@ eval_design_mc = function(
       alpha_parameter[alpha_parameter > alpha] = alpha
       if (calceffect) {
         alpha_effect = apply(
-          attr(nullresults, "effect_pvals"),
+          null_effect_pvals,
           2,
           quantile,
           probs = alpha
@@ -468,8 +474,8 @@ eval_design_mc = function(
   }
 
   #Convert logical vectors to factors
-  for(i in seq_len(ncol(design))) {
-    if(is.logical(design[[i]])) {
+  for (i in seq_len(ncol(design))) {
+    if (is.logical(design[[i]])) {
       design[[i]] = as.factor(design[[i]])
     }
   }
@@ -510,33 +516,33 @@ eval_design_mc = function(
   #------Auto-set random generating function----#
   if (is.null(rfunction)) {
     if (glmfamily == "gaussian") {
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rnorm(n = nrow(X), mean = X %*% b + blockvector, sd = 1)
+      }
     }
     if (glmfamily == "binomial") {
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rbinom(
           n = nrow(X),
           size = 1,
           prob = 1 / (1 + exp(-(X %*% b + blockvector)))
         )
+      }
     }
     if (glmfamily == "poisson") {
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rpois(n = nrow(X), lambda = exp(X %*% b + blockvector))
+      }
     }
     if (glmfamily == "exponential") {
       glmfamily = Gamma(link = "log")
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rexp(n = nrow(X), rate = exp(-(X %*% b + blockvector)))
+      }
     }
   }
 
   candidate_set = attr(design, "candidate_set")
-
-  if (!is.null(candidate_set)) {
-    normalized_candidate_set = normalize_design(candidate_set)
-  }
 
   #---------- Generating model matrix ----------#
   #Remove columns from variables not used in the model
@@ -608,7 +614,7 @@ eval_design_mc = function(
       blockgroups = get_block_groups(blockstructure)
 
       blockMatrixSize = nrow(run_matrix_fully_processed)
-      if (length(blockgroups) == 1 | is.matrix(blockgroups)) {
+      if (length(blockgroups) == 1 || is.matrix(blockgroups)) {
         stop(
           "skpr: No blocking detected. Specify block structure in row names or set blocking = FALSE"
         )
@@ -675,8 +681,9 @@ eval_design_mc = function(
   #-------Update formula with random blocks------#
   #Variables used later: model, model_formula
   if (blocking) {
-    genBlockIndicators = function(blockgroup)
-      rep(1:length(blockgroup), blockgroup)
+    genBlockIndicators = function(blockgroup) {
+      rep(seq_along(blockgroup), blockgroup)
+    }
     blockindicators = lapply(blockgroups, genBlockIndicators)
     randomeffects = c()
     for (i in 1:(length(blockgroups) - 1)) {
@@ -766,7 +773,6 @@ eval_design_mc = function(
       )
     }
     power_values = rep(0, ncol(model_matrix))
-    effect_power_values = c()
     for (j in seq_len(nsim)) {
       if (advancedoptions$GUI && !is.null(progressBarUpdater)) {
         #This code is to slow down the number of updates in the Shiny app--if there
@@ -976,12 +982,6 @@ eval_design_mc = function(
         pvals = pvals[order(factor(names(pvals), levels = parameter_names))]
         stopifnot(all(names(pvals) == parameter_names))
         pvallist[[j]] = pvals
-        if (length(effect_power_values) == 0 && calceffect && !fiterror) {
-          effect_power_values = c(
-            effect_power_values,
-            rep(0, length(effect_pvals))
-          )
-        }
         stderrlist[[j]] = suppressWarnings(coef(summary(fit))[, 2])
         if (!blocking) {
           iterlist[[j]] = fit$iter
@@ -990,12 +990,8 @@ eval_design_mc = function(
         }
         if (calceffect && !fiterror) {
           effectpvallist[[j]] = effect_pvals
-          effect_pvals[is.na(effect_pvals)] = 1
-          effect_power_values[
-            effect_pvals < alpha_effect
-          ] = effect_power_values[effect_pvals < alpha_effect] + 1
         }
-        if (any(is.na(pvals))) {
+        if (anyNA(pvals)) {
           pvals[is.na(pvals)] = 1
           if (!issued_non_convergence_warning) {
             warning(
@@ -1021,23 +1017,9 @@ eval_design_mc = function(
     }
     #We are going to output a tidy data.frame with the results.
     attr(power_values, "pvals") = do.call(rbind, pvallist)
-    if (calceffect) {
-      attr(power_values, "effect_pvals") = do.call(rbind, effectpvallist)
-    }
     attr(power_values, "stderrors") = do.call(rbind, stderrlist)
     attr(power_values, "fisheriterations") = do.call(rbind, iterlist)
     power_values = power_values / nsim
-    if (calceffect) {
-      effect_power_values = effect_power_values / nsim
-      if (length(effectpvallist) > 1) {
-        if (!isTRUE(do.call("all.equal", lapply(effectpvallist, names)))) {
-          stop(
-            "effect p-value names shifted during computation, results are not valid: contact the developer"
-          )
-        }
-      }
-      names(effect_power_values) = names(effectpvallist[[1]])
-    }
   } else {
     if (!progress) {
       progressbarupdates = c()
@@ -1088,7 +1070,6 @@ eval_design_mc = function(
             "parameter_names",
             "progressbarupdates",
             "alpha_parameter",
-            "alpha_effect",
             "prog",
             "nsim",
             "num_updates",
@@ -1174,7 +1155,7 @@ eval_design_mc = function(
               }
             }
             if (!fiterror) {
-              estimates = coef(summary(fit))[, 1]
+              estimates = suppressWarnings(coef(summary(fit))[, 1])
             }
           } else {
             if (glmfamilyname == "gaussian") {
@@ -1271,18 +1252,16 @@ eval_design_mc = function(
               }
             }
             #determine whether beta[i] is significant. If so, increment nsignificant
-            pvals = extractPvalues(fit, glmfamily = glmfamilyname)
+            pvals = suppressWarnings(extractPvalues(
+              fit,
+              glmfamily = glmfamilyname
+            ))
             #reorder since firth correction can change the ordering
             pvals = pvals[order(factor(names(pvals), levels = parameter_names))]
             stopifnot(all(names(pvals) == parameter_names))
             power_values = rep(0, length(pvals))
-            if (calceffect) {
-              effect_power_values = rep(0, length(effect_pvals))
-              names(effect_power_values) = names(effect_pvals)
-              effect_power_values[effect_pvals < alpha_effect] = 1
-            }
-            stderrval = coef(summary(fit))[, 2]
-            if (any(is.na(pvals))) {
+            stderrval = suppressWarnings(coef(summary(fit))[, 2])
+            if (anyNA(pvals)) {
               pvals[is.na(pvals)] = 1
               if (!issued_non_convergence_warning) {
                 warning(
@@ -1301,7 +1280,6 @@ eval_design_mc = function(
             if (calceffect) {
               list(
                 "parameterpower" = power_values,
-                "effectpower" = effect_power_values,
                 "estimates" = estimates,
                 "pvals" = c(pvals),
                 "effectpvals" = effect_pvals,
@@ -1322,23 +1300,13 @@ eval_design_mc = function(
     }
     power_estimates = run_search(seq_len(nsim), advancedoptions$GUI)
 
-    power_values = apply(
-      do.call(rbind, power_estimates[, "parameterpower"]),
-      2,
-      sum
-    ) /
+    power_values = colSums(do.call(
+      rbind,
+      power_estimates[, "parameterpower"]
+    )) /
       nsim
     if (calceffect) {
-      effect_power_values = apply(
-        do.call(rbind, power_estimates[, "effectpower"]),
-        2,
-        sum
-      ) /
-        nsim
-      attr(power_values, "effect_pvals") = do.call(
-        rbind,
-        power_estimates[, "effectpvals"]
-      )
+      effectpvallist = power_estimates[, "effectpvals"]
     }
     estimates = do.call(rbind, power_estimates[, "estimates"])
     attr(power_values, "pvals") = do.call(rbind, power_estimates[, "pvals"])
@@ -1353,6 +1321,20 @@ eval_design_mc = function(
   }
   #output the results (tidy data format)
   if (calceffect) {
+    effect_names = names(effectpvallist[[1L]])
+    if (
+      !all(vapply(
+        effectpvallist,
+        function(p) identical(names(p), effect_names),
+        logical(1)
+      ))
+    ) {
+      stop("skpr: Effect p-value names differ between simulations.")
+    }
+    effect_pvals = do.call(rbind, effectpvallist)
+    attr(power_values, "effect_pvals") = effect_pvals
+    significant = sweep(effect_pvals, 2L, alpha_effect, FUN = "<")
+    effect_power_values = colSums(significant, na.rm = TRUE) / nsim
     results = data.frame(
       parameter = c(names(effect_power_values), parameter_names),
       type = c(
@@ -1372,27 +1354,15 @@ eval_design_mc = function(
   attr(results, "anticoef") = anticoef
   attr(results, "z.matrix.list") = zlist
 
-  factors = colnames(model_matrix)
-  classvector = sapply(lapply(run_matrix_fully_processed, unique), class) ==
-    "factor"
-
-  if (
-    all(!is.na(attr(design, "moments.matrix"))) &&
-      all(!is.null(attr(design, "moments.matrix")))
-  ) {
-    moment_matrix = attr(design, "moments.matrix")
-  } else {
-    moment_matrix = get_moment_matrix(
-      design = run_matrix_fully_processed,
-      candidate_set_normalized = normalized_candidate_set,
-      factors = factors,
-      classvector = classvector,
-      model = model_processed,
-      moment_sample_density = moment_sample_density,
-      high_resolution_candidate_set = high_resolution_candidate_set
-    )
-  }
-  if (all(!is.na(moment_matrix))) {
+  moment_matrix = evaluation_moments(
+    design,
+    model_processed,
+    model_matrix,
+    contrastslist,
+    moment_sample_density,
+    high_resolution_candidate_set
+  )
+  if (!anyNA(moment_matrix)) {
     attr(results, "moments.matrix") = moment_matrix
   }
 
@@ -1435,8 +1405,7 @@ eval_design_mc = function(
         }
         attr(results, "correlation.matrix") = round(correlation.matrix, 8)
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
     tryCatch(
       {
@@ -1467,8 +1436,7 @@ eval_design_mc = function(
           }
         }
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
   }
   if (detailedoutput) {
@@ -1503,9 +1471,9 @@ eval_design_mc = function(
   colnames(estimates) = parameter_names
   if (!blocking) {
     attr(results, "variance.matrix") = diag(nrow(model_matrix_cor))
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
-        model_matrix_cor,
+        model_matrix,
         momentsMatrix = moment_matrix,
         blockedVar = diag(nrow(model_matrix_cor))
       )
@@ -1515,27 +1483,17 @@ eval_design_mc = function(
     attr(results, "D") = 100 * DOptimalityLog(model_matrix_cor)
   } else {
     attr(results, "variance.matrix") = V
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
-        model_matrix_cor,
+        model_matrix,
         momentsMatrix = moment_matrix,
         blockedVar = V
       )
     } else {
       attr(results, "I") = NA_real_
     }
-    deffic = DOptimalityBlocked(model_matrix_cor, blockedVar = V)
-    if (!is.infinite(deffic)) {
-      attr(results, "D") = 100 *
-        DOptimalityBlocked(model_matrix_cor, blockedVar = V)^(1 /
-          ncol(model_matrix_cor)) /
-        nrow(model_matrix_cor)
-    } else {
-      attr(results, "D") = 100 *
-        DOptimalityBlockedLog(model_matrix_cor, blockedVar = V)^(1 /
-          ncol(model_matrix_cor)) /
-        nrow(model_matrix_cor)
-    }
+    attr(results, "D") = 100 *
+      DOptimalityBlockedLog(model_matrix_cor, blockedVar = V)
   }
   if (alpha_adjust) {
     attr(results, "null_pvals") = attr(nullresults, "pvals")

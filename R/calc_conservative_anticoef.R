@@ -8,7 +8,7 @@
 calc_conservative_anticoef = function(results, effectsize) {
   groupvars = attr(attr(results, "model_matrix"), "assign")
   uniquevars = unique(groupvars)
-  orderedunique = uniquevars[order(uniquevars)]
+  orderedunique = sort(uniquevars)
   parresults = results[results$type == "parameter.power", ]
   parresults$variable = groupvars
   conservative_anticoef = c()

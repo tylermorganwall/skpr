@@ -33,7 +33,7 @@ effectpowermc = function(
     output$effectnames = rownames(anovafit)
     output$effect_pvals = as.vector(as.matrix(anovafit[test]))
   } else if (!effect_anova || (firth && glmfamily == "binomial")) {
-    if (!(length(find.package("lmtest", quiet = TRUE)) > 0)) {
+    if (length(find.package("lmtest", quiet = TRUE)) == 0) {
       stop(
         "{lmtest} package required when specifying `effect_anova = FALSE` ",
         "to use a likelihood ratio test for effect power"
@@ -64,10 +64,10 @@ effectpowermc = function(
       cols_to_remove = which(unique_terms[i] == effects_from_model)
       family = switch(
         glmfamily,
-        "gaussian" = gaussian(),
-        "binomial" = binomial(),
-        "poisson" = poisson(),
-        "gaussian" = Gamma(link = "log"),
+        gaussian = gaussian(),
+        binomial = binomial(),
+        poisson = poisson(),
+        exponential = Gamma(link = "log"),
         stop(sprintf("glm family `%s` not found.", glmfamily))
       )
       if (!firth) {
@@ -91,7 +91,7 @@ effectpowermc = function(
         output$effect_pvals[i] = 1.0
       }
     }
-    stopifnot(all(!is.na(output$effect_pvals)))
+    stopifnot(!anyNA(output$effect_pvals))
   } else {
     tryCatch(
       {
@@ -115,8 +115,12 @@ effectpowermc = function(
           output$effectnames = rownames(anovafit2)
           output$effect_pvals = rep(1, length(output$effectnames))
         } else {
-          output$effectnames = rownames(coef(summary(fit)))
-          output$effect_pvals = rep(NA, length(output$effectnames))
+          fixed_terms = terms(fit)
+          output$effectnames = attr(fixed_terms, "term.labels")
+          if (type %in% c("III", "3") && attr(fixed_terms, "intercept") == 1L) {
+            output$effectnames = c("(Intercept)", output$effectnames)
+          }
+          output$effect_pvals = rep(NA_real_, length(output$effectnames))
         }
         return(e)
       }

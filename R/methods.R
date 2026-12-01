@@ -208,7 +208,7 @@ print.skpr_power_curve_output = function(x, ...) {
     boldstart = ""
     formatend = ""
   }
-  if (!(length(find.package("cli", quiet = TRUE)) > 0)) {
+  if (length(find.package("cli", quiet = TRUE)) == 0) {
     warning("{cli} package required for color annotations on output")
     col_red = col_blue = col_magenta = col_green = function(x) x
   } else {

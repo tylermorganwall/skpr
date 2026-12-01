@@ -2,15 +2,22 @@
 % Please edit documentation in R/gen_momentsmatrix_ideal.R
 \name{gen_momentsmatrix_ideal}
 \alias{gen_momentsmatrix_ideal}
-\title{Generates the moment matrix, assuming no constraints}
+\title{Integrate model-column products on an unconstrained prediction region}
 \usage{
-gen_momentsmatrix_ideal(modelfactors, classvector)
+gen_momentsmatrix_ideal(candidate_set, model, contrastslist)
+}
+\arguments{
+\item{candidate_set}{Normalized candidates defining the factors and their levels.}
+
+\item{model}{Model formula for the search or evaluation.}
+
+\item{contrastslist}{Named contrasts used to construct the run matrix.}
 }
 \value{
-Returns a vector consisting of the number
-of levels preceding each parameter (including the intercept)
+Full region moments in model-matrix column order.
 }
 \description{
-Returns number of levels prior to each parameter
+The I search and design diagnostics use uniform continuous factors over their ranges
+and equal mass per feasible combination of categorical levels.
 }
 \keyword{internal}

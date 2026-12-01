@@ -19,7 +19,7 @@ is_intralayer_interaction = function(design, model, split_layers) {
     fixed = TRUE
   ))
   ismaineffect = rep(FALSE, length(splitterms))
-  ismaineffect[1:length(split_layers)] = TRUE
+  ismaineffect[seq_along(split_layers)] = TRUE
   interactions = list()
   if (max(split_layers) > 0) {
     for (i in 1:max(split_layers, na.rm = TRUE)) {

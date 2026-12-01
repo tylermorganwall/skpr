@@ -1,186 +1,157 @@
-#'@title Gets or calculates the moment matrix, given a candidate set, a design, and a model
+#' Construct region moments in the coding used to score the design
 #'
-#'@description Returns number of levels prior to each parameter
-#'
-#'@keywords internal
-#'@return Returns a vector consisting of the number
-#'of levels preceeding each parameter (including the intercept)
+#' Generation and evaluation share the same product-region integral, convex
+#' hull approximation and explicit-grid average. The optimizer can request
+#' its own column order when whole-plot terms precede subplot terms.
+#' @param model Model formula for the search or evaluation.
+#' @param factors Column names of the model matrix used to calculate I.
+#' @param contrastslist Factor contrasts used in that model matrix.
+#' @param candidate_set_normalized Default `NULL`. Candidates on the search scale.
+#' @param moment_sample_density Default `10`. Convex hull sampling density.
+#' @param high_resolution_candidate_set Default `NA`. Prediction rows already
+#'   expressed on the same scale and with the same factor levels as the run matrix.
+#' @return Matrix of region moments, or NA if the prediction region is unknown.
+#' @keywords internal
 get_moment_matrix = function(
-  design = NA,
-  factors = NA,
-  classvector = NA,
-  candidate_set_normalized = NA,
-  model = ~.,
+  model,
+  factors,
+  contrastslist,
+  candidate_set_normalized = NULL,
   moment_sample_density = 10,
   high_resolution_candidate_set = NA
 ) {
-  if (all(is.na(design))) {
-    if (
-      all(is.na(candidate_set_normalized)) &&
-        all(is.na(high_resolution_candidate_set))
-    ) {
-      stop("Bug: This branch should never be reached.")
-    }
-    # We are calculating the moment matrix for the first time
-    any_disallowed = detect_disallowed_combinations(candidate_set_normalized)
-    stopifnot(!all(is.na(factors)) && !all(is.na(classvector)))
-
-    if (all(classvector) || !any_disallowed) {
-      mm = gen_momentsmatrix_ideal(factors, classvector)
-    } else {
-      if (all(is.na(high_resolution_candidate_set))) {
-        #If any disallowed and there are any numeric cols, use convex hull
-        if (any_disallowed) {
-          warning(
-            "Generating a convex hull of the candidate set to generate a ",
-            "dense sampling of the space for a numerical integration of I-optimality. ",
-            "For a faster and more accurate calculation, generate the high resolution ",
-            "candidate set yourself and pass it to `high_resolution_candidate_set`."
-          )
-          if (!all(classvector)) {
-            #Hash the inputs so we only have to calculate the moment matrix once for a given input
-            hash_mm = digest::digest(list(
-              attr(terms.formula(model), "factors"), #Use the factor matrix to avoid spurious changes related to capture environments
-              candidate_set_normalized,
-              moment_sample_density
-            ))
-            if (!exists(hash_mm, envir = skpr_moment_matrix_cache)) {
-              mm = gen_momentsmatrix_constrained(
-                formula = model,
-                candidate_set = candidate_set_normalized,
-                n_samples_per_dimension = moment_sample_density
-              )
-              assign(
-                hash_mm,
-                mm,
-                envir = skpr_moment_matrix_cache
-              )
-            } else {
-              mm = get(hash_mm, envir = skpr_moment_matrix_cache)
-            }
-          } else {
-            mm = gen_momentsmatrix_ideal(
-              factors,
-              classvector
-            )
-          }
-        } else {
-          stop("Bug: This branch should never be reached.")
-        }
-      } else {
-        high_resolution_candidate_set_norm = normalize_design(
-          high_resolution_candidate_set
-        )
-        mm = gen_momentsmatrix_constrained(
-          formula = model,
-          candidate_set = high_resolution_candidate_set_norm,
-          n_samples_per_dimension = moment_sample_density,
-          user_provided_high_res_candidateset = TRUE
-        )
-      }
-    }
-  } else {
-    # Otherwise, we check for an existing one and only calculate it if need be
-    imported_mm = FALSE
-    if (!is.null(attr(design, "generating_model"))) {
-      og_design_factors = attr(
-        terms.formula(attr(design, "generating_model")),
-        "factors"
-      )
-      new_model_factors = attr(terms.formula(model), "factors")
-      if (all(dim(og_design_factors) == dim(new_model_factors))) {
-        identical_main_effects = all(
-          rownames(og_design_factors) == rownames(new_model_factors)
-        )
-        identical_interactions = all(
-          colnames(og_design_factors) == colnames(new_model_factors)
-        )
-        if (identical_interactions && identical_main_effects) {
-          if (
-            all(!is.na(attr(design, "moments.matrix"))) &&
-              all(!is.null(attr(design, "moments.matrix")))
-          ) {
-            mm = attr(design, "moments.matrix")
-            imported_mm = TRUE
-          }
-        }
-      }
-    }
-    if (!imported_mm) {
-      #We did not detect an existing moment matrix
-      has_cs_attr = !is.null(attr(design, "candidate_set"))
-      if (all(is.na(high_resolution_candidate_set))) {
-        #No user provided high res candidate set
-        if (!has_cs_attr) {
-          warning(
-            "If a design was not generated in `skpr` (and thus does not have the 'candidate_set' attribute), ",
-            "you must pass a candidate set to `high_resolution_candidate_set` to calculate I-optimality."
-          )
-          mm = NA
-        } else {
-          #Calculate a dense sampling based off the convex hull: This is slow
-          candidate_set_normalized = normalize_design(attr(
-            design,
-            "candidate_set"
-          ))
-          any_disallowed = detect_disallowed_combinations(
-            candidate_set_normalized
-          )
-
-          if (any_disallowed) {
-            warning(
-              "Generating a convex hull of the original candidate set to generate a ",
-              "dense sampling of the space for a numerical integration of I-optimality. ",
-              "For a faster and more accurate calculation, generate the high resolution ",
-              "candidate set yourself and pass it to `high_resolution_candidate_set`."
-            )
-            if (!all(classvector)) {
-              #Hash the inputs so we only have to calculate the moment matrix once for a given input
-              hash_mm = digest::digest(list(
-                attr(terms.formula(model), "factors"), #Use the factor matrix to avoid spurious changes related to capture environments
-                candidate_set_normalized,
-                moment_sample_density
-              ))
-              if (!exists(hash_mm, envir = skpr_moment_matrix_cache)) {
-                mm = gen_momentsmatrix_constrained(
-                  formula = model,
-                  candidate_set = candidate_set_normalized,
-                  n_samples_per_dimension = moment_sample_density
-                )
-                assign(
-                  hash_mm,
-                  mm,
-                  envir = skpr_moment_matrix_cache
-                )
-              } else {
-                mm = get(hash_mm, envir = skpr_moment_matrix_cache)
-              }
-            } else {
-              mm = gen_momentsmatrix_ideal(
-                factors,
-                classvector
-              )
-            }
-          } else {
-            # Use closed form solution
-            mm = gen_momentsmatrix_ideal(
-              factors,
-              classvector
-            )
-          }
-        }
-      } else {
-        high_resolution_candidate_set_norm = normalize_design(
-          high_resolution_candidate_set
-        )
-        mm = gen_momentsmatrix_constrained(
-          formula = model,
-          candidate_set = high_resolution_candidate_set_norm,
-          n_samples_per_dimension = moment_sample_density,
-          user_provided_high_res_candidateset = TRUE
-        )
-      }
-    } #end if(imported_mm)
+  variables = all.vars(model)
+  contrastslist = contrastslist[intersect(names(contrastslist), variables)]
+  if (!length(contrastslist)) {
+    contrastslist = NULL
   }
-  return(mm)
+  if (is.data.frame(high_resolution_candidate_set)) {
+    mm = gen_momentsmatrix_constrained(
+      high_resolution_candidate_set,
+      model,
+      user_provided_high_res_candidateset = TRUE,
+      contrastslist = contrastslist
+    )
+  } else if (!is.data.frame(candidate_set_normalized)) {
+    warning(
+      "If a design was not generated in `skpr` (and thus does not have the 'candidate_set' attribute), ",
+      "you must pass a candidate set to `high_resolution_candidate_set` to calculate I-optimality."
+    )
+    return(NA_real_)
+  } else if (
+    !any(vapply(candidate_set_normalized, is.numeric, logical(1))) ||
+      !detect_disallowed_combinations(candidate_set_normalized)
+  ) {
+    mm = gen_momentsmatrix_ideal(candidate_set_normalized, model, contrastslist)
+  } else {
+    warning(
+      "Generating a convex hull of the candidate set to generate a ",
+      "dense sampling of the space for a numerical integration of I-optimality. ",
+      "For a faster and more accurate calculation, generate the high resolution ",
+      "candidate set yourself and pass it to `high_resolution_candidate_set`."
+    )
+    # Cache the actual coding, including contrast functions that capture parameters.
+    for (name in names(contrastslist)) {
+      f = as.factor(candidate_set_normalized[[name]])
+      contrasts(f) = contrastslist[[name]]
+      contrastslist[[name]] = contrasts(f)
+    }
+    key = digest::digest(list(
+      attr(terms(model), "factors"),
+      attr(terms(model), "intercept"),
+      candidate_set_normalized,
+      moment_sample_density,
+      contrastslist
+    ))
+    mm = skpr_moment_matrix_cache[[key]]
+    if (is.null(mm)) {
+      mm = gen_momentsmatrix_constrained(
+        candidate_set_normalized,
+        model,
+        n_samples_per_dimension = moment_sample_density,
+        contrastslist = contrastslist
+      )
+      skpr_moment_matrix_cache[[key]] = mm
+    }
+  }
+  return(mm[factors, factors, drop = FALSE])
+}
+
+#' Express prediction-region moments in the evaluated model's coding
+#'
+#' A saved I design can use different factor contrasts, factor levels or
+#' numeric scales from its evaluation. Map its stored moments into the
+#' evaluation basis using the two model matrices on the same runs.
+#' @param design Original run table with any stored design attributes.
+#' @param model Evaluation formula.
+#' @param X Evaluation model matrix in run order.
+#' @param contrastslist Factor contrasts used to build X.
+#' @param moment_sample_density Convex hull sampling density.
+#' @param grid Optional prediction data in original units, or NA.
+#' @return Region moments in the column order and coding of X.
+#' @keywords internal
+#' @noRd
+evaluation_moments = function(
+  design,
+  model,
+  X,
+  contrastslist,
+  moment_sample_density,
+  grid
+) {
+  model = terms(model, data = design)
+  stored = attr(design, "moments.matrix")
+  original = attr(design, "model_matrix")
+  generating_model = attr(design, "generating_model")
+  if (
+    !is.data.frame(grid) &&
+      is.matrix(stored) &&
+      is.matrix(original) &&
+      !is.null(generating_model) &&
+      nrow(original) == nrow(X) &&
+      setequal(
+        attr(terms(generating_model), "term.labels"),
+        attr(terms(model), "term.labels")
+      ) &&
+      attr(terms(generating_model), "intercept") ==
+        attr(terms(model), "intercept")
+  ) {
+    change = qr.coef(qr(original), X)
+    if (
+      all(is.finite(change)) &&
+        isTRUE(all.equal(as.vector(original %*% change), as.vector(X)))
+    ) {
+      return(crossprod(change, stored %*% change))
+    }
+  }
+
+  candidates = attr(design, "candidate_set")
+  fixed = attr(design, "covariates")
+  if (!is.null(fixed)) {
+    if (!is.data.frame(grid)) {
+      grid = attr(design, "covariate_grid")
+    }
+    if (!is.data.frame(grid)) {
+      grid = candidates
+    }
+    fixed_names = intersect(names(fixed), all.vars(model))
+    if (!any(fixed_names %in% names(grid)) && length(fixed_names)) {
+      grid = merge(fixed[fixed_names], grid, by = NULL)
+    }
+  }
+  if (is.data.frame(grid)) {
+    variables = intersect(all.vars(model), names(design))
+    grid = normalize_prediction_points(grid[variables], design)
+  } else if (is.data.frame(candidates)) {
+    variables = intersect(all.vars(model), names(candidates))
+    candidates = normalize_prediction_points(candidates[variables], design)
+  }
+  return(get_moment_matrix(
+    model,
+    colnames(X),
+    contrastslist,
+    candidates,
+    moment_sample_density,
+    grid
+  ))
 }

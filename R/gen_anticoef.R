@@ -14,7 +14,7 @@ gen_anticoef = function(RunMatrix, model, nointercept) {
   } else {
     first_intercept_cat = FALSE
   }
-  levels = sapply(lapply(RunMatrix, unique), length) - 1
+  levels = lengths(lapply(RunMatrix, unique)) - 1
   type = sapply(RunMatrix, class)
   notlinear = attr(terms(model), "order") > 1
   notlinear_notinteraction = grepl(

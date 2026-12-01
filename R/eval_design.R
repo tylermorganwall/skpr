@@ -223,12 +223,8 @@ eval_design = function(
       varianceratios[length(varianceratios)] = 1
     }
   }
-  input_design = design
   candidate_set = attr(design, "candidate_set")
 
-  if (!is.null(candidate_set)) {
-    normalized_candidate_set = normalize_design(candidate_set)
-  }
   args = list(...)
   if ("RunMatrix" %in% names(args)) {
     stop("skpr: RunMatrix argument deprecated. Use `design` instead.")
@@ -244,8 +240,8 @@ eval_design = function(
     }
   }
   #Convert logical vectors to factors
-  for(i in seq_len(ncol(design))) {
-    if(is.logical(design[[i]])) {
+  for (i in seq_len(ncol(design))) {
+    if (is.logical(design[[i]])) {
       design[[i]] = as.factor(design[[i]])
     }
   }
@@ -496,8 +492,7 @@ eval_design = function(
           }
         }
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
   }
   attr(results, "generating_model") = model
@@ -509,35 +504,25 @@ eval_design = function(
   attr(results, "alpha") = alpha
   attr(results, "contrastslist") = contrastslist
 
-  factors = colnames(modelmatrix_cor)
-  classvector = sapply(lapply(run_matrix_processed, unique), class) == "factor"
-
-  if (
-    all(!is.na(attr(input_design, "moments.matrix"))) &&
-      all(!is.null(attr(input_design, "moments.matrix")))
-  ) {
-    moment_matrix = attr(input_design, "moments.matrix")
-  } else {
-    moment_matrix = get_moment_matrix(
-      design = input_design,
-      candidate_set_normalized = normalized_candidate_set,
-      factors = factors,
-      classvector = classvector,
-      model = model_processed,
-      moment_sample_density = moment_sample_density,
-      high_resolution_candidate_set = high_resolution_candidate_set
-    )
-  }
-  if (all(!is.na(moment_matrix))) {
+  moment_matrix = evaluation_moments(
+    design,
+    model_processed,
+    modelmatrix_cor,
+    contrastslist_cormat,
+    moment_sample_density,
+    high_resolution_candidate_set
+  )
+  if (!anyNA(moment_matrix)) {
     attr(results, "moments.matrix") = moment_matrix
   }
+
   attr(results, "A") = AOptimality(modelmatrix_cor)
   attr(results, "candidate_set") = candidate_set
 
   if (!blocking) {
     attr(results, "variance.matrix") = diag(nrow(modelmatrix_cor)) *
       varianceratios
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
         modelmatrix_cor,
         momentsMatrix = moment_matrix,
@@ -554,7 +539,7 @@ eval_design = function(
   } else {
     attr(results, "z.matrix.list") = zlist
     attr(results, "variance.matrix") = V
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
         modelmatrix_cor,
         momentsMatrix = moment_matrix, #Fix here maybe, need blocked moment matrix?
@@ -563,18 +548,8 @@ eval_design = function(
     } else {
       attr(results, "I") = NA_real_
     }
-    deffic = DOptimalityBlocked(modelmatrix_cor, blockedVar = V)
-    if (!is.infinite(deffic)) {
-      attr(results, "D") = 100 *
-        DOptimalityBlocked(modelmatrix_cor, blockedVar = V)^(1 /
-          ncol(modelmatrix_cor)) /
-        nrow(modelmatrix_cor)
-    } else {
-      attr(results, "D") = 100 *
-        DOptimalityBlockedLog(modelmatrix_cor, blockedVar = V)^(1 /
-          ncol(modelmatrix_cor)) /
-        nrow(modelmatrix_cor)
-    }
+    attr(results, "D") = 100 *
+      DOptimalityBlockedLog(modelmatrix_cor, blockedVar = V)
   }
   if (detailedoutput) {
     if (nrow(results) != length(anticoef)) {
@@ -621,7 +596,7 @@ eval_design = function(
     )
     for (i in seq_len(ncol(design))) {
       if (is.factor(design[, i])) {
-        number_factors = length(levels(design[, i]))
+        number_factors = nlevels(design[, i])
         temp_design = design
         cycle = list()
         cycle[[1]] = levels(temp_design[, i])
@@ -665,13 +640,12 @@ eval_design = function(
   if (!inherits(results, "skpr_eval_output")) {
     class(results) = c("skpr_eval_output", class(results))
   }
-  if (any(is.na(results$power))) {
+  if (anyNA(results$power)) {
     warning(
       "skpr: NA indicates not enough degrees of freedom to estimate power for those terms."
     )
   }
-  recommend_analysis_method = function(blocking) {
-  }
+  recommend_analysis_method = function(blocking) {}
   #Add recommended analysis method
   contrast_string = deparse(substitute(contrasts))
   attr(results, "contrast_string") = sprintf("`%s`", contrast_string)

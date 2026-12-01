@@ -12,18 +12,19 @@
 calculate_level_vector = function(design, model, nointercept) {
   factornames = attr(terms(model), "term.labels")
   factormatrix = attr(terms(model), "factors")
-  interactionterms = factornames[apply(factormatrix, 2, sum) > 1]
+  sum_factormatrix = colSums(factormatrix)
+  interactionterms = factornames[sum_factormatrix > 1]
   higherorderterms = factornames[
     !(gsub("`", "", factornames, fixed = TRUE) %in% colnames(design)) &
-      !(apply(factormatrix, 2, sum) > 1)
+      (sum_factormatrix <= 1)
   ]
-  levelvector = sapply(lapply(design, unique), length)
+  levelvector = lengths(lapply(design, unique))
   levelvector[lapply(design, class) == "numeric"] = 2
   if (!nointercept) {
     levelvector = c(1, levelvector - 1)
   } else {
     levelvector = levelvector - 1
-    for (i in 1:ncol(design)) {
+    for (i in seq_len(ncol(design))) {
       if (class(design[, i]) %in% c("character", "factor")) {
         levelvector[i] = levelvector[i] + 1
         break

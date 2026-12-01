@@ -13,7 +13,7 @@ reduceRunMatrix = function(RunMatrix, model, first_run = TRUE) {
     any(x == 1)
   }
   has_linear_term = apply(factor_matrix_first_order, 1, detect_linear_term)
-  interaction_only_term = any(!has_linear_term)
+  interaction_only_term = !all(has_linear_term)
   if (interaction_only_term && first_run) {
     warning(
       "Interaction-only term in formula detected: it is rare that an interaction term should be present in a model without the corresponding main effect term(s)."

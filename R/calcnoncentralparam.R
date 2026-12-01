@@ -20,7 +20,7 @@ calcnoncentralparam = function(X, L, b, vinv = NULL) {
   )
   if (inherits(matrix_solve, "error")) {
     stop(sprintf(
-      "skpr: Can't calculate non-centrality parameter with given design matrix (X) and variance-covariance (Vinv) matrix due to `t(X) %*% Vinv %*% X` being singular. `solve()` error message: '%s'",
+      "skpr: Can't calculate non-centrality parameter with given design matrix (X) and variance-covariance (Vinv) matrix due to `X' * Vinv * X` being singular. `solve()` error message: '%s'",
       as.character(matrix_solve)
     ))
   }

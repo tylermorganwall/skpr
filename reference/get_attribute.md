@@ -215,7 +215,7 @@ get_attribute(designcoffee)
 #> 
 #> $model
 #> ~cost + size + type
-#> <environment: 0x5889c3b29b58>
+#> <environment: 0x567b2b9c3958>
 #> 
 
 #Get just one attribute

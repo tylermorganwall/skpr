@@ -134,7 +134,7 @@ plot_fds = function(
             vjust = -0.25,
             size = 6,
             color = "black",
-            fontface = "bold",
+            fontface = "bold"
           ) +
           ggplot2::scale_x_continuous(
             limits = c(0, 1),
@@ -151,7 +151,7 @@ plot_fds = function(
           ggplot2::theme_minimal() +
           ggplot2::theme(margins = ggplot2::unit(c(20, 20, 20, 20), "points")) +
           ggplot2::theme(text = ggplot2::element_text(size = 24)) +
-          ggplot2::coord_cartesian(clip = F)
+          ggplot2::coord_cartesian(clip = FALSE)
       }
       if (requireNamespace("gridExtra", quietly = TRUE)) {
         do.call(
@@ -280,12 +280,27 @@ plot_fds = function(
 
   #Need to generate this here
   Iopt = attr(skpr_output, "I")
-  if (new_model || is.data.frame(high_resolution_candidate_set) || !length(Iopt) || is.na(Iopt)) {
+  if (
+    new_model ||
+      is.data.frame(high_resolution_candidate_set) ||
+      !length(Iopt) ||
+      is.na(Iopt)
+  ) {
     model = terms(model, data = design)
-    model_matrix_cor = model.matrix(model, normalize_design(design), contrasts.arg = temp_contrasts_list)
+    model_matrix_cor = model.matrix(
+      model,
+      normalize_design(design),
+      contrasts.arg = temp_contrasts_list
+    )
     attr(design, "candidate_set") = candidate_set
-    moment_matrix = evaluation_moments(design, model, model_matrix_cor, temp_contrasts_list,
-                                       moment_sample_density, high_resolution_candidate_set)
+    moment_matrix = evaluation_moments(
+      design,
+      model,
+      model_matrix_cor,
+      temp_contrasts_list,
+      moment_sample_density,
+      high_resolution_candidate_set
+    )
     Iopt = calculate_i_optimality_safe(
       model_matrix_cor,
       moment_matrix,
@@ -308,7 +323,7 @@ plot_fds = function(
   ]
   if (length(factornames) > 0) {
     contrastlist = list()
-    for (name in 1:length(factornames)) {
+    for (name in seq_along(factornames)) {
       contrastlist[[factornames[name]]] = "contr.sum"
     }
   } else {
@@ -341,7 +356,7 @@ plot_fds = function(
   vals_interior = diag(samplemm %*% testcor %*% t(samplemm))
 
   vars = c(spv_verts, vals_interior)
-  varsordered = vars[order(vars)]
+  varsordered = sort(vars)
   meanindex = which(
     abs(mean(varsordered) - varsordered) ==
       min(abs(mean(varsordered) - varsordered))
@@ -403,7 +418,7 @@ plot_fds = function(
         vjust = -0.25,
         size = 6,
         color = "black",
-        fontface = "bold",
+        fontface = "bold"
       ) +
       ggplot2::scale_x_continuous(
         limits = c(0, 1),
@@ -420,7 +435,7 @@ plot_fds = function(
       ggplot2::theme_minimal() +
       ggplot2::theme(margins = ggplot2::unit(c(20, 20, 20, 20), "points")) +
       ggplot2::theme(text = ggplot2::element_text(size = 24)) +
-      ggplot2::coord_cartesian(clip = F)
+      ggplot2::coord_cartesian(clip = FALSE)
     print(plot_obj)
     return(invisible(varsorderedscaled))
   }

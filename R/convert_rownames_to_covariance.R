@@ -12,7 +12,7 @@ convert_rownames_to_covariance = function(
   blocklist = strsplit(rownames(run_matrix_processed), ".", fixed = TRUE)
   blockstructure = do.call(rbind, blocklist)
   blockgroups = get_block_groups(blockstructure)
-  if (length(blockgroups) == 1 | is.matrix(blockgroups)) {
+  if (length(blockgroups) == 1 || is.matrix(blockgroups)) {
     stop(
       "skpr: No blocking detected. Specify block structure in row names or set blocking = FALSE"
     )

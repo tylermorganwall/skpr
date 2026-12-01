@@ -240,8 +240,8 @@ eval_design = function(
     }
   }
   #Convert logical vectors to factors
-  for(i in seq_len(ncol(design))) {
-    if(is.logical(design[[i]])) {
+  for (i in seq_len(ncol(design))) {
+    if (is.logical(design[[i]])) {
       design[[i]] = as.factor(design[[i]])
     }
   }
@@ -492,8 +492,7 @@ eval_design = function(
           }
         }
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
   }
   attr(results, "generating_model") = model
@@ -505,9 +504,17 @@ eval_design = function(
   attr(results, "alpha") = alpha
   attr(results, "contrastslist") = contrastslist
 
-  moment_matrix = evaluation_moments(design, model_processed, modelmatrix_cor, contrastslist_cormat,
-                                     moment_sample_density, high_resolution_candidate_set)
-  if (all(!is.na(moment_matrix))) attr(results, "moments.matrix") = moment_matrix
+  moment_matrix = evaluation_moments(
+    design,
+    model_processed,
+    modelmatrix_cor,
+    contrastslist_cormat,
+    moment_sample_density,
+    high_resolution_candidate_set
+  )
+  if (!anyNA(moment_matrix)) {
+    attr(results, "moments.matrix") = moment_matrix
+  }
 
   attr(results, "A") = AOptimality(modelmatrix_cor)
   attr(results, "candidate_set") = candidate_set
@@ -515,7 +522,7 @@ eval_design = function(
   if (!blocking) {
     attr(results, "variance.matrix") = diag(nrow(modelmatrix_cor)) *
       varianceratios
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
         modelmatrix_cor,
         momentsMatrix = moment_matrix,
@@ -532,7 +539,7 @@ eval_design = function(
   } else {
     attr(results, "z.matrix.list") = zlist
     attr(results, "variance.matrix") = V
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
         modelmatrix_cor,
         momentsMatrix = moment_matrix, #Fix here maybe, need blocked moment matrix?
@@ -589,7 +596,7 @@ eval_design = function(
     )
     for (i in seq_len(ncol(design))) {
       if (is.factor(design[, i])) {
-        number_factors = length(levels(design[, i]))
+        number_factors = nlevels(design[, i])
         temp_design = design
         cycle = list()
         cycle[[1]] = levels(temp_design[, i])
@@ -633,13 +640,12 @@ eval_design = function(
   if (!inherits(results, "skpr_eval_output")) {
     class(results) = c("skpr_eval_output", class(results))
   }
-  if (any(is.na(results$power))) {
+  if (anyNA(results$power)) {
     warning(
       "skpr: NA indicates not enough degrees of freedom to estimate power for those terms."
     )
   }
-  recommend_analysis_method = function(blocking) {
-  }
+  recommend_analysis_method = function(blocking) {}
   #Add recommended analysis method
   contrast_string = deparse(substitute(contrasts))
   attr(results, "contrast_string") = sprintf("`%s`", contrast_string)

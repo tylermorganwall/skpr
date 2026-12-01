@@ -20,6 +20,6 @@ generate_noise_block = function(noise, groups, blockstructure) {
       total_noise_matrix[noise_idx, i] = block_noise
     }
   }
-  totalblocknoise = apply(total_noise_matrix, 1, sum)
+  totalblocknoise = rowSums(total_noise_matrix)
   return(totalblocknoise)
 }

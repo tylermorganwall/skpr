@@ -13,7 +13,7 @@ constructRunMatrix = function(rowIndices, candidateList, augment = NULL) {
     run_matrix[i, ] = candidateList[rowIndices[i], ]
   }
   if (!is.null(augment)) {
-    run_matrix[1:nrow(augment), ] = augment
+    run_matrix[seq_len(nrow(augment)), ] = augment
   }
   return(run_matrix)
 }

@@ -907,7 +907,7 @@ skprGUI = function(
                   h3("Number of Terms in Design"),
                   shiny::textOutput(
                     outputId = "displayed_design_number_factors"
-                  ),
+                  )
                 )
               )
             ),
@@ -927,8 +927,13 @@ skprGUI = function(
   }
 
   server = function(input, output, session) {
-    inc_progress_session = function(amount = 0.1, message = NULL, detail = NULL)
+    inc_progress_session = function(
+      amount = 0.1,
+      message = NULL,
+      detail = NULL
+    ) {
       incProgress(amount, message, detail, session)
+    }
 
     session_id = session$token
     progress_file_name = tempfile(pattern = sprintf("progress_%s_", session_id))
@@ -2468,7 +2473,7 @@ skprGUI = function(
       if (order_vals) {
         reorder_runmat = function(run_mat) {
           new_runmat = runmat[do.call(order, runmat), , drop = FALSE]
-          rownames(new_runmat) = 1:nrow(new_runmat)
+          rownames(new_runmat) = seq_len(nrow(new_runmat))
           return(new_runmat)
         }
 

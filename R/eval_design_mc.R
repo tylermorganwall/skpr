@@ -286,7 +286,7 @@ eval_design_mc = function(
   if (!firth || glmfamily != "binomial") {
     method = "glm.fit"
   } else {
-    if (!(length(find.package("mbest", quiet = TRUE)) > 0)) {
+    if (length(find.package("mbest", quiet = TRUE)) == 0L) {
       stop(
         "skpr: Firth correction requires installation of the `mbest` package."
       )
@@ -474,8 +474,8 @@ eval_design_mc = function(
   }
 
   #Convert logical vectors to factors
-  for(i in seq_len(ncol(design))) {
-    if(is.logical(design[[i]])) {
+  for (i in seq_len(ncol(design))) {
+    if (is.logical(design[[i]])) {
       design[[i]] = as.factor(design[[i]])
     }
   }
@@ -516,25 +516,29 @@ eval_design_mc = function(
   #------Auto-set random generating function----#
   if (is.null(rfunction)) {
     if (glmfamily == "gaussian") {
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rnorm(n = nrow(X), mean = X %*% b + blockvector, sd = 1)
+      }
     }
     if (glmfamily == "binomial") {
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rbinom(
           n = nrow(X),
           size = 1,
           prob = 1 / (1 + exp(-(X %*% b + blockvector)))
         )
+      }
     }
     if (glmfamily == "poisson") {
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rpois(n = nrow(X), lambda = exp(X %*% b + blockvector))
+      }
     }
     if (glmfamily == "exponential") {
       glmfamily = Gamma(link = "log")
-      rfunction = function(X, b, blockvector)
+      rfunction = function(X, b, blockvector) {
         rexp(n = nrow(X), rate = exp(-(X %*% b + blockvector)))
+      }
     }
   }
 
@@ -610,7 +614,7 @@ eval_design_mc = function(
       blockgroups = get_block_groups(blockstructure)
 
       blockMatrixSize = nrow(run_matrix_fully_processed)
-      if (length(blockgroups) == 1 | is.matrix(blockgroups)) {
+      if (length(blockgroups) == 1 || is.matrix(blockgroups)) {
         stop(
           "skpr: No blocking detected. Specify block structure in row names or set blocking = FALSE"
         )
@@ -677,8 +681,9 @@ eval_design_mc = function(
   #-------Update formula with random blocks------#
   #Variables used later: model, model_formula
   if (blocking) {
-    genBlockIndicators = function(blockgroup)
-      rep(1:length(blockgroup), blockgroup)
+    genBlockIndicators = function(blockgroup) {
+      rep(seq_along(blockgroup), blockgroup)
+    }
     blockindicators = lapply(blockgroups, genBlockIndicators)
     randomeffects = c()
     for (i in 1:(length(blockgroups) - 1)) {
@@ -986,7 +991,7 @@ eval_design_mc = function(
         if (calceffect && !fiterror) {
           effectpvallist[[j]] = effect_pvals
         }
-        if (any(is.na(pvals))) {
+        if (anyNA(pvals)) {
           pvals[is.na(pvals)] = 1
           if (!issued_non_convergence_warning) {
             warning(
@@ -1247,13 +1252,16 @@ eval_design_mc = function(
               }
             }
             #determine whether beta[i] is significant. If so, increment nsignificant
-            pvals = suppressWarnings(extractPvalues(fit, glmfamily = glmfamilyname))
+            pvals = suppressWarnings(extractPvalues(
+              fit,
+              glmfamily = glmfamilyname
+            ))
             #reorder since firth correction can change the ordering
             pvals = pvals[order(factor(names(pvals), levels = parameter_names))]
             stopifnot(all(names(pvals) == parameter_names))
             power_values = rep(0, length(pvals))
             stderrval = suppressWarnings(coef(summary(fit))[, 2])
-            if (any(is.na(pvals))) {
+            if (anyNA(pvals)) {
               pvals[is.na(pvals)] = 1
               if (!issued_non_convergence_warning) {
                 warning(
@@ -1292,11 +1300,10 @@ eval_design_mc = function(
     }
     power_estimates = run_search(seq_len(nsim), advancedoptions$GUI)
 
-    power_values = apply(
-      do.call(rbind, power_estimates[, "parameterpower"]),
-      2,
-      sum
-    ) /
+    power_values = colSums(do.call(
+      rbind,
+      power_estimates[, "parameterpower"]
+    )) /
       nsim
     if (calceffect) {
       effectpvallist = power_estimates[, "effectpvals"]
@@ -1315,7 +1322,13 @@ eval_design_mc = function(
   #output the results (tidy data format)
   if (calceffect) {
     effect_names = names(effectpvallist[[1L]])
-    if (!all(vapply(effectpvallist, function(p) identical(names(p), effect_names), logical(1)))) {
+    if (
+      !all(vapply(
+        effectpvallist,
+        function(p) identical(names(p), effect_names),
+        logical(1)
+      ))
+    ) {
       stop("skpr: Effect p-value names differ between simulations.")
     }
     effect_pvals = do.call(rbind, effectpvallist)
@@ -1341,9 +1354,17 @@ eval_design_mc = function(
   attr(results, "anticoef") = anticoef
   attr(results, "z.matrix.list") = zlist
 
-  moment_matrix = evaluation_moments(design, model_processed, model_matrix, contrastslist,
-                                     moment_sample_density, high_resolution_candidate_set)
-  if (all(!is.na(moment_matrix))) attr(results, "moments.matrix") = moment_matrix
+  moment_matrix = evaluation_moments(
+    design,
+    model_processed,
+    model_matrix,
+    contrastslist,
+    moment_sample_density,
+    high_resolution_candidate_set
+  )
+  if (!anyNA(moment_matrix)) {
+    attr(results, "moments.matrix") = moment_matrix
+  }
 
   if (glmfamilyname == "binomial") {
     pvalmat = attr(power_values, "pvals")
@@ -1384,8 +1405,7 @@ eval_design_mc = function(
         }
         attr(results, "correlation.matrix") = round(correlation.matrix, 8)
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
     tryCatch(
       {
@@ -1416,8 +1436,7 @@ eval_design_mc = function(
           }
         }
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
   }
   if (detailedoutput) {
@@ -1452,7 +1471,7 @@ eval_design_mc = function(
   colnames(estimates) = parameter_names
   if (!blocking) {
     attr(results, "variance.matrix") = diag(nrow(model_matrix_cor))
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
         model_matrix,
         momentsMatrix = moment_matrix,
@@ -1464,7 +1483,7 @@ eval_design_mc = function(
     attr(results, "D") = 100 * DOptimalityLog(model_matrix_cor)
   } else {
     attr(results, "variance.matrix") = V
-    if (all(!is.na(moment_matrix))) {
+    if (!anyNA(moment_matrix)) {
       attr(results, "I") = IOptimality(
         model_matrix,
         momentsMatrix = moment_matrix,

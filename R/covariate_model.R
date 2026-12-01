@@ -8,12 +8,17 @@
 covariate_design_terms = function(model, data) {
   fitted = terms(model, data = data, simplify = TRUE)
   factors = attr(fitted, "factors")
-  if (!length(factors)) return(fitted)
+  if (!length(factors)) {
+    return(fitted)
+  }
 
   # terms() retains subtracted variables in its model frame. The exchange
   # matrices need only the variables with coefficients and any explicit offsets.
   offsets = attr(fitted, "offset")
-  unused = setdiff(which(rowSums(factors) == 0L), c(attr(fitted, "response"), offsets))
+  unused = setdiff(
+    which(rowSums(factors) == 0L),
+    c(attr(fitted, "response"), offsets)
+  )
   if (length(unused)) {
     attr(fitted, "variables") = attr(fitted, "variables")[-(unused + 1L)]
     attr(fitted, "factors") = factors[-unused, , drop = FALSE]
@@ -33,7 +38,12 @@ covariate_design_terms = function(model, data) {
 #' @return Model matrix in the same coding as the exchange search.
 #' @keywords internal
 #' @noRd
-covariate_assignment_matrix = function(model, points, reference, contrastslist) {
+covariate_assignment_matrix = function(
+  model,
+  points,
+  reference,
+  contrastslist
+) {
   variables = intersect(names(points), all.vars(model))
   points = normalize_prediction_points(points[variables], reference, model)
   coding = contrastslist[intersect(names(contrastslist), variables)]
@@ -56,27 +66,48 @@ covariate_assignment_matrix = function(model, points, reference, contrastslist) 
 #'   by run, column names, and fitted terms for coding new prediction rows.
 #' @keywords internal
 #' @noRd
-covariate_model = function(model, treatments, covariates, contrastslist, reference = treatments) {
+covariate_model = function(
+  model,
+  treatments,
+  covariates,
+  contrastslist,
+  reference = treatments
+) {
   variables = all.vars(model)
-  treatment_names = intersect(setdiff(variables, names(covariates)), names(reference))
+  treatment_names = intersect(
+    setdiff(variables, names(covariates)),
+    names(reference)
+  )
   if (!all(treatment_names %in% names(treatments)) || !nrow(treatments)) {
-    stop("skpr: The treatment grid must contain candidate points for all treatment factors in the model.")
+    stop(
+      "skpr: The treatment grid must contain candidate points for all treatment factors in the model."
+    )
   }
-  treatments = normalize_prediction_points(treatments[treatment_names], reference, model)
+  treatments = normalize_prediction_points(
+    treatments[treatment_names],
+    reference,
+    model
+  )
   covariates = covariates[intersect(names(covariates), variables)]
   covariates = normalize_prediction_points(covariates, covariates, model)
   term_vars = lapply(attr(terms(model), "term.labels"), function(term) {
     return(all.vars(str2lang(term)))
   })
-  uses_treatment = vapply(term_vars, function(vars) {
-    return(any(vars %in% names(treatments)))
-  }, logical(1))
+  uses_treatment = vapply(
+    term_vars,
+    function(vars) {
+      return(any(vars %in% names(treatments)))
+    },
+    logical(1)
+  )
   mixed_vars = intersect(unlist(term_vars[uses_treatment]), names(covariates))
 
   # Group on integer level codes so labels containing separators stay distinct.
   group = rep.int(1L, nrow(covariates))
   if (length(mixed_vars)) {
-    codes = lapply(covariates[mixed_vars], function(x) return(match(x, unique(x))))
+    codes = lapply(covariates[mixed_vars], function(x) {
+      return(match(x, unique(x)))
+    })
     key = do.call(paste, c(codes, sep = "/"))
     group = match(key, unique(key))
   }
@@ -85,7 +116,9 @@ covariate_model = function(model, treatments, covariates, contrastslist, referen
   # fitted prediction call so poly(position, 2) uses this basis on a new grid.
   model = terms(model)
   prediction = attr(model, "predvars")
-  if (is.null(prediction)) prediction = attr(model, "variables")
+  if (is.null(prediction)) {
+    prediction = attr(model, "variables")
+  }
   prediction_model = model
   prediction_calls = prediction
   expressions = as.list(attr(model, "variables"))[-1L]
@@ -107,15 +140,29 @@ covariate_model = function(model, treatments, covariates, contrastslist, referen
   }
   attr(model, "predvars") = prediction
   attr(prediction_model, "predvars") = prediction_calls
-  contrastslist = contrastslist[intersect(names(contrastslist), all.vars(model))]
-  fixed = model.matrix(model, cbind(
-    covariates, treatments[rep(1L, nrow(covariates)), , drop = FALSE]
-  ), contrasts.arg = contrastslist)
+  contrastslist = contrastslist[intersect(
+    names(contrastslist),
+    all.vars(model)
+  )]
+  fixed = model.matrix(
+    model,
+    cbind(
+      covariates,
+      treatments[rep(1L, nrow(covariates)), , drop = FALSE]
+    ),
+    contrasts.arg = contrastslist
+  )
   # assign == 0 is the intercept, which is fixed along with pure covariate terms.
   varies = c(FALSE, uses_treatment)[attr(fixed, "assign") + 1L]
   candidate_matrices = lapply(which(!duplicated(group)), function(i) {
-    data = cbind(covariates[rep(i, nrow(treatments)), , drop = FALSE], treatments)
-    return(model.matrix(model, data, contrasts.arg = contrastslist)[, varies, drop = FALSE])
+    data = cbind(
+      covariates[rep(i, nrow(treatments)), , drop = FALSE],
+      treatments
+    )
+    return(model.matrix(model, data, contrasts.arg = contrastslist)[,
+      varies,
+      drop = FALSE
+    ])
   })
   return(list(
     fixed = fixed[, !varies, drop = FALSE],
@@ -144,14 +191,25 @@ covariate_moments = function(parts) {
   treatment_moment = matrix(0, ncol(parts$candidates), ncol(parts$candidates))
   for (offset in unique(parts$offsets)) {
     runs = parts$offsets == offset
-    candidates = parts$candidates[offset + seq_len(n_candidates), , drop = FALSE]
-    mixed_moment = mixed_moment + tcrossprod(
-      colSums(parts$fixed[runs, , drop = FALSE]), colMeans(candidates)
-    ) / n_runs
-    treatment_moment = treatment_moment + crossprod(candidates) *
-      (sum(runs) / (n_runs * n_candidates))
+    candidates = parts$candidates[
+      offset + seq_len(n_candidates),
+      ,
+      drop = FALSE
+    ]
+    mixed_moment = mixed_moment +
+      tcrossprod(
+        colSums(parts$fixed[runs, , drop = FALSE]),
+        colMeans(candidates)
+      ) /
+        n_runs
+    treatment_moment = treatment_moment +
+      crossprod(candidates) *
+        (sum(runs) / (n_runs * n_candidates))
   }
-  moment = rbind(cbind(fixed_moment, mixed_moment), cbind(t(mixed_moment), treatment_moment))
+  moment = rbind(
+    cbind(fixed_moment, mixed_moment),
+    cbind(t(mixed_moment), treatment_moment)
+  )
   columns = c(colnames(parts$fixed), colnames(parts$candidates))
   dimnames(moment) = list(columns, columns)
   return(moment)
@@ -180,7 +238,11 @@ search_fixed_columns = function(inputs) {
   indices = sample.int(count, runs, replace = runs > count)
   inputs$initialRows = indices
   inputs$initialdesign = inputs$candidatelist[indices + offsets, , drop = FALSE]
-  inputs$aliasdesign = inputs$aliascandidatelist[indices + alias_offsets, , drop = FALSE]
+  inputs$aliasdesign = inputs$aliascandidatelist[
+    indices + alias_offsets,
+    ,
+    drop = FALSE
+  ]
   return(do.call(genSplitPlotOptimalDesign, inputs))
 }
 
@@ -196,9 +258,16 @@ search_fixed_columns = function(inputs) {
 #' @return Prediction variance at each requested point.
 #' @keywords internal
 #' @noRd
-covariate_prediction_variance = function(parts, inverse_information, runs, treatments) {
-  points = cbind(parts$fixed[runs, , drop = FALSE],
-                 parts$candidates[parts$offsets[runs] + treatments, , drop = FALSE])
+covariate_prediction_variance = function(
+  parts,
+  inverse_information,
+  runs,
+  treatments
+) {
+  points = cbind(
+    parts$fixed[runs, , drop = FALSE],
+    parts$candidates[parts$offsets[runs] + treatments, , drop = FALSE]
+  )
   points = points[, colnames(inverse_information), drop = FALSE]
   return(rowSums((points %*% inverse_information) * points))
 }
@@ -225,23 +294,34 @@ normalize_prediction_points = function(points, reference, model = NULL) {
       original_scale = all.vars(fitted)
     } else {
       expressions = as.list(attr(fitted, "variables"))[-1L]
-      original_scale = unlist(lapply(Filter(is.call, expressions), all.vars), use.names = FALSE)
+      original_scale = unlist(
+        lapply(Filter(is.call, expressions), all.vars),
+        use.names = FALSE
+      )
     }
   }
   for (name in names(points)) {
     values = reference[[name]]
     if (is.numeric(values)) {
-      if (!is.numeric(points[[name]])) stop("skpr: Expected numeric values for `", name, "`.")
+      if (!is.numeric(points[[name]])) {
+        stop("skpr: Expected numeric values for `", name, "`.")
+      }
       if (!(name %in% original_scale)) {
         limits = range(values)
         midpoint = mean(limits)
         points[[name]] = (points[[name]] - midpoint) / (limits[2L] - midpoint)
       }
-      if (any(!is.finite(points[[name]]))) stop("skpr: Invalid numeric values for `", name, "`.")
+      if (!all(is.finite(points[[name]]))) {
+        stop("skpr: Invalid numeric values for `", name, "`.")
+      }
     } else {
-      if (!is.factor(values)) values = factor(values)
+      if (!is.factor(values)) {
+        values = factor(values)
+      }
       points[[name]] = factor(points[[name]], levels = levels(values))
-      if (anyNA(points[[name]])) stop("skpr: Missing or unknown levels for `", name, "`.")
+      if (anyNA(points[[name]])) {
+        stop("skpr: Missing or unknown levels for `", name, "`.")
+      }
     }
   }
   return(points)

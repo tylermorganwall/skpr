@@ -25,6 +25,7 @@ rearrange_formula_by_order = function(model, data) {
     collapse = ""
   ))
   if (!interceptterm) {
+    # jarl-ignore consecutive_signs: <intentional>
     rearranged_model = update.formula(rearranged_model, ~ . + -1)
   }
   rearranged_model

@@ -178,8 +178,8 @@ eval_design_custom_mc = function(
     stop("skpr: RunMatrix argument deprecated. Use `design` instead.")
   }
   #Convert logical vectors to factors
-  for(i in seq_len(ncol(design))) {
-    if(is.logical(design[[i]])) {
+  for (i in seq_len(ncol(design))) {
+    if (is.logical(design[[i]])) {
       design[[i]] = as.factor(design[[i]])
     }
   }
@@ -283,9 +283,7 @@ eval_design_custom_mc = function(
     estimates = list()
     if (interactive() && progress) {
       pb = progress::progress_bar$new(
-        format = sprintf(
-          "  Evaluating [:bar] (:current/:total, :tick_rate sim/s) ETA: :eta"
-        ),
+        format = "  Evaluating [:bar] (:current/:total, :tick_rate sim/s) ETA: :eta",
         total = nsim,
         clear = TRUE,
         width = 100
@@ -300,7 +298,7 @@ eval_design_custom_mc = function(
 
       #determine whether beta[i] is significant. If so, increment nsignificant
       pvals = pvalfunction(fit)
-      if (any(is.na(pvals))) {
+      if (anyNA(pvals)) {
         pvals[is.na(pvals)] = 1
         if (!issued_non_convergence_warning) {
           warning(
@@ -329,7 +327,7 @@ eval_design_custom_mc = function(
         ncol(effect_results)
       )
       effect_power_matrix[effect_results < alpha] = 1
-      effect_power_results = apply(effect_power_matrix, 2, sum) / nsim
+      effect_power_results = colSums(effect_power_matrix) / nsim
     }
     power_values = power_values / nsim
   } else {
@@ -385,7 +383,7 @@ eval_design_custom_mc = function(
 
           #determine whether beta[i] is significant. If so, increment nsignificant
           pvals = pvalfunction(fit)
-          if (any(is.na(pvals))) {
+          if (anyNA(pvals)) {
             pvals[is.na(pvals)] = 1
             if (!issued_non_convergence_warning) {
               warning(
@@ -428,19 +426,15 @@ eval_design_custom_mc = function(
         }
     }
     power_estimates = run_search(seq_len(nsim))
-    power_values = apply(
-      do.call("rbind", lapply(power_estimates, \(x) x$parameter_power)),
-      2,
-      sum
+    power_values = colSums(
+      do.call("rbind", lapply(power_estimates, \(x) x$parameter_power))
     ) /
       nsim
     pvals = do.call("rbind", lapply(power_estimates, \(x) x$pvals))
     estimates = do.call("rbind", lapply(power_estimates, \(x) x$estimates))
     if (calceffect) {
-      effect_power_results = apply(
-        do.call("rbind", lapply(power_estimates, \(x) x$effect_power)),
-        2,
-        sum
+      effect_power_results = colSums(
+        do.call("rbind", lapply(power_estimates, \(x) x$effect_power))
       ) /
         nsim
       effect_power_names = colnames(effect_power_values)

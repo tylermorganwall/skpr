@@ -351,19 +351,33 @@ gen_design = function(
   has_covariates = !is.null(covariates)
   if (has_covariates) {
     if (!is.data.frame(covariates) || !ncol(covariates) || !nrow(covariates)) {
-      stop("skpr: `covariates` must be a nonempty data frame with one row per trial.")
+      stop(
+        "skpr: `covariates` must be a nonempty data frame with one row per trial."
+      )
     }
     covariates = as.data.frame(covariates)
-    if (missing(trials)) trials = nrow(covariates)
+    if (missing(trials)) {
+      trials = nrow(covariates)
+    }
     if (nrow(covariates) != trials) {
       stop("skpr: `covariates` must have one row per trial.")
     }
-    if (anyNA(names(covariates)) || any(!nzchar(names(covariates))) ||
-        anyDuplicated(names(covariates)) || any(names(covariates) %in% names(candidateset))) {
-      stop("skpr: Covariate names must be unique and distinct from treatment candidate names.")
+    if (
+      anyNA(names(covariates)) ||
+        any(!nzchar(names(covariates))) ||
+        anyDuplicated(names(covariates)) ||
+        any(names(covariates) %in% names(candidateset))
+    ) {
+      stop(
+        "skpr: Covariate names must be unique and distinct from treatment candidate names."
+      )
     }
-    if (!is.null(splitplotdesign) || !is.null(blocksizes) ||
-        !is.null(custom_v) || !is.null(augmentdesign)) {
+    if (
+      !is.null(splitplotdesign) ||
+        !is.null(blocksizes) ||
+        !is.null(custom_v) ||
+        !is.null(augmentdesign)
+    ) {
       stop("skpr: `covariates` requires an unblocked, unaugmented design.")
     }
   }
@@ -384,7 +398,8 @@ gen_design = function(
   } else {
     optimality = optimality_uc
   }
-  report_search_g = optimality == "G" && is.null(advancedoptions$g_efficiency_method)
+  report_search_g = optimality == "G" &&
+    is.null(advancedoptions$g_efficiency_method)
 
   if (is.na(k)) {
     kexchange = trials
@@ -530,22 +545,42 @@ gen_design = function(
   }
 
   if (has_covariates) {
-    model_data = cbind(covariates[1L, , drop = FALSE], candidateset[1L, , drop = FALSE])
+    model_data = cbind(
+      covariates[1L, , drop = FALSE],
+      candidateset[1L, , drop = FALSE]
+    )
     generating_model = formula(terms(model, data = model_data))
     model = covariate_design_terms(generating_model, model_data)
     design_variables = intersect(all.vars(model), names(model_data))
     if (!any(design_variables %in% names(candidateset))) {
-      stop("skpr: The model must include at least one controllable treatment factor.")
+      stop(
+        "skpr: The model must include at least one controllable treatment factor."
+      )
     }
-    if (!is.null(amodel)) amodel = covariate_design_terms(amodel, model_data)
+    if (!is.null(amodel)) {
+      amodel = covariate_design_terms(amodel, model_data)
+    }
     search_variables = union(all.vars(model), all.vars(amodel))
-    modeled_covariates = covariates[intersect(names(covariates), search_variables)]
+    modeled_covariates = covariates[intersect(
+      names(covariates),
+      search_variables
+    )]
     for (name in names(modeled_covariates)) {
       values = modeled_covariates[[name]]
-      if (!(is.numeric(values) || is.factor(values) || is.character(values) || is.logical(values)) ||
-          !is.null(dim(values)) || anyNA(values) ||
-          (is.numeric(values) && any(!is.finite(values)))) {
-        stop("skpr: Covariate `", name, "` must contain finite numeric or nonmissing categorical values.")
+      if (
+        !(is.numeric(values) ||
+          is.factor(values) ||
+          is.character(values) ||
+          is.logical(values)) ||
+          !is.null(dim(values)) ||
+          anyNA(values) ||
+          (is.numeric(values) && any(!is.finite(values)))
+      ) {
+        stop(
+          "skpr: Covariate `",
+          name,
+          "` must contain finite numeric or nonmissing categorical values."
+        )
       }
       if (length(unique(values)) < 2L) {
         stop("skpr: Covariate `", name, "` contains only a single value.")
@@ -697,7 +732,11 @@ gen_design = function(
           )
         ))
         combinedcand = cbind(
-          candidateset[1, setdiff(names(candidateset), wholeplotterms), drop = FALSE],
+          candidateset[
+            1,
+            setdiff(names(candidateset), wholeplotterms),
+            drop = FALSE
+          ],
           splitplotdesign[1, , drop = FALSE]
         )
         allcolnames = suppressWarnings(colnames(model.matrix(
@@ -803,7 +842,9 @@ gen_design = function(
   if (has_covariates) {
     contrastslist = contrast_info$contrastslist
     alias_contrasts = contrastslist
-    factor_names = names(modeled_covariates)[!vapply(modeled_covariates, is.numeric, logical(1))]
+    factor_names = names(modeled_covariates)[
+      !vapply(modeled_covariates, is.numeric, logical(1))
+    ]
     for (name in factor_names) {
       alias_contrasts[[name]] = contrasts
       if (name %in% all.vars(model)) {
@@ -849,8 +890,7 @@ gen_design = function(
     }
     if (
       any(
-        colnames(augmentdesign)[order(colnames(augmentdesign))] !=
-          colnames(candidateset)[order(colnames(candidateset))]
+        sort(augmentdesign) != sort(candidateset)
       )
     ) {
       stop(
@@ -1186,16 +1226,16 @@ gen_design = function(
             ] +
               varianceratio[blockcounter]
             placeholder = block[1]
-            for (i in seq_len(length(block))[-1]) {
+            for (j in seq_len(length(block))[-1]) {
               V[
-                seq(placeholder + 1, placeholder + block[i]),
-                seq(placeholder + 1, placeholder + block[i])
+                seq(placeholder + 1, placeholder + block[j]),
+                seq(placeholder + 1, placeholder + block[j])
               ] = V[
-                seq(placeholder + 1, placeholder + block[i]),
-                seq(placeholder + 1, placeholder + block[i])
+                seq(placeholder + 1, placeholder + block[j]),
+                seq(placeholder + 1, placeholder + block[j])
               ] +
                 varianceratio[blockcounter]
-              placeholder = placeholder + block[i]
+              placeholder = placeholder + block[j]
             }
             blockcounter = blockcounter + 1
           }
@@ -1250,7 +1290,9 @@ gen_design = function(
     parts = covariate_model(model, candidateset, covariates, contrastslist)
     candidatesetmm = parts$candidates
     if (trials < length(parts$columns)) {
-      stop("skpr: Too few runs for the specified treatment and covariate model.")
+      stop(
+        "skpr: Too few runs for the specified treatment and covariate model."
+      )
     }
     if (ncol(parts$fixed) && qr(parts$fixed)$rank < ncol(parts$fixed)) {
       stop("skpr: The fixed covariate terms are linearly dependent.")
@@ -1359,14 +1401,21 @@ gen_design = function(
   if (has_covariates) {
     tie_model = amodel
     if (!is.null(advancedoptions$alias_tie_power)) {
-      tie_model = aliasmodel(model, advancedoptions$alias_tie_power, design_variables)
+      tie_model = aliasmodel(
+        model,
+        advancedoptions$alias_tie_power,
+        design_variables
+      )
     }
     alias_parts = if (optimality == "ALIAS") {
       covariate_model(amodel, candidateset, covariates, alias_contrasts)
     } else {
       # Only the alias criterion scores a second model during exchanges.
-      list(fixed = matrix(numeric(), trials, 0L), offsets = integer(trials),
-           candidates = matrix(numeric(), nrow(candidateset), 0L))
+      list(
+        fixed = matrix(numeric(), trials, 0L),
+        offsets = integer(trials),
+        candidates = matrix(numeric(), nrow(candidateset), 0L)
+      )
     }
     aliasmm = alias_parts$candidates
   } else if (length(contrastslist) == 0) {
@@ -1387,7 +1436,8 @@ gen_design = function(
   if (!splitplot && optimality == "I") {
     grid = high_resolution_candidate_set
     fixed_names = intersect(names(covariates), all.vars(model))
-    joint_grid = is.data.frame(grid) && (!length(fixed_names) || any(fixed_names %in% names(grid)))
+    joint_grid = is.data.frame(grid) &&
+      (!length(fixed_names) || any(fixed_names %in% names(grid)))
     if (joint_grid) {
       if (has_covariates) {
         reference = covariate_reference
@@ -1399,19 +1449,33 @@ gen_design = function(
       variables = intersect(names(reference), all.vars(model))
       missing_columns = setdiff(variables, names(grid))
       if (length(missing_columns)) {
-        stop("skpr: Missing modeled columns in the joint prediction grid: ",
-             paste(missing_columns, collapse = ", "), ".")
+        stop(
+          "skpr: Missing modeled columns in the joint prediction grid: ",
+          paste(missing_columns, collapse = ", "),
+          "."
+        )
       }
-      grid = normalize_prediction_points(grid[variables], reference, if (has_covariates) model else NULL)
+      grid = normalize_prediction_points(
+        grid[variables],
+        reference,
+        if (has_covariates) model else NULL
+      )
       moment_matrix = gen_momentsmatrix_constrained(
-        grid, prediction_model, user_provided_high_res_candidateset = TRUE,
+        grid,
+        prediction_model,
+        user_provided_high_res_candidateset = TRUE,
         contrastslist = contrastslist
       )
     } else if (has_covariates) {
       integration = parts
       if (is.data.frame(grid)) {
-        integration = covariate_model(parts$prediction_model, grid, covariates,
-                                      contrastslist, reference = candidateset)
+        integration = covariate_model(
+          parts$prediction_model,
+          grid,
+          covariates,
+          contrastslist,
+          reference = candidateset
+        )
       }
       moment_matrix = covariate_moments(integration)
     } else {
@@ -1601,13 +1665,17 @@ gen_design = function(
       # Each distinct fixed profile pairs with every legal treatment candidate.
       profiles = which(!duplicated(cbind(parts$fixed, parts$offsets)))
       runs = rep(profiles, each = parts$count)
-      points = parts$offsets[runs] + rep(seq_len(parts$count), times = length(profiles))
-      covariate_rows$prediction_points = cbind(parts$fixed[runs, , drop = FALSE],
-                                              parts$candidates[points, , drop = FALSE])
+      points = parts$offsets[runs] +
+        rep(seq_len(parts$count), times = length(profiles))
+      covariate_rows$prediction_points = cbind(
+        parts$fixed[runs, , drop = FALSE],
+        parts$candidates[points, , drop = FALSE]
+      )
     }
     if (optimality == "CUSTOM") {
       covariate_rows$custom = covariate_custom_criterion(
-        get("customOpt", envir = .GlobalEnv), match(factors, blockedFactors)
+        get("customOpt", envir = .GlobalEnv),
+        match(factors, blockedFactors)
       )
     }
     interactionlist = list()
@@ -1615,7 +1683,11 @@ gen_design = function(
     disallowedcomb = matrix(numeric(), 0L, 0L)
     blocked_moment_matrix = moment_matrix
     if (optimality == "I") {
-      blocked_moment_matrix = moment_matrix[blockedFactors, blockedFactors, drop = FALSE]
+      blocked_moment_matrix = moment_matrix[
+        blockedFactors,
+        blockedFactors,
+        drop = FALSE
+      ]
     }
   } else if (splitplot) {
     #Set up split-plot inputs
@@ -1674,18 +1746,32 @@ gen_design = function(
       reference = as.list(fullcandidateset)
       whole_names = intersect(names(splitplotdesign), names(reference))
       reference[whole_names] = as.list(splitplotdesign[whole_names])
-      fullcandidatesetnorm[whole_names] = normalize_prediction_points(fullcandidateset[whole_names], reference)
-      if (is.data.frame(grid)) grid = normalize_prediction_points(grid[names(reference)], reference)
-      coding = utils::modifyList(as.list(contrastslist), as.list(blockedContrastsList))
-      blocked_moment_matrix = get_moment_matrix(model, blockedFactors, coding,
-        fullcandidatesetnorm, moment_sample_density, grid)
+      fullcandidatesetnorm[whole_names] = normalize_prediction_points(
+        fullcandidateset[whole_names],
+        reference
+      )
+      if (is.data.frame(grid)) {
+        grid = normalize_prediction_points(grid[names(reference)], reference)
+      }
+      coding = utils::modifyList(
+        as.list(contrastslist),
+        as.list(blockedContrastsList)
+      )
+      blocked_moment_matrix = get_moment_matrix(
+        model,
+        blockedFactors,
+        coding,
+        fullcandidatesetnorm,
+        moment_sample_density,
+        grid
+      )
     }
     disallowedcombdf = disallowed_combinations(fullcandidatesetnorm)
     if (nrow(disallowedcombdf) > 0) {
       for (i in seq_len(ncol(disallowedcombdf))) {
         column_name = names(disallowedcombdf)[i]
         if (
-          is.factor(disallowedcombdf[, i]) &
+          is.factor(disallowedcombdf[, i]) &&
             !is.null(splitPlotReplicateDesign[[column_name]])
         ) {
           disallowedcombdf[, i] = factor(
@@ -1812,7 +1898,11 @@ gen_design = function(
       "skpr: For a design with ",
       trials,
       " trials and ",
-      if (splitplot || has_covariates) length(blockedFactors) else ncol(candidatesetmm),
+      if (splitplot || has_covariates) {
+        length(blockedFactors)
+      } else {
+        ncol(candidatesetmm)
+      },
       " parameters, skpr was not able to find non-singular design within given number of repeats. ",
       "Increase repeats argument and try again. If still no designs are found, reduce the number ",
       "of model parameters or increase the number of trials. This failure to find a design could ",
@@ -1866,9 +1956,20 @@ gen_design = function(
           rowindextemp[seq_len(nrow(augmentdesign))] = 1
         }
         if (has_covariates) {
-          assignments = cbind(modeled_covariates, candidateset[rowindextemp, , drop = FALSE])
-          aliasmatrix = covariate_assignment_matrix(tie_model, assignments, covariate_reference, alias_contrasts)
-          aliasmatrix = aliasmatrix[, attr(aliasmatrix, "assign") != 0L, drop = FALSE]
+          assignments = cbind(
+            modeled_covariates,
+            candidateset[rowindextemp, , drop = FALSE]
+          )
+          aliasmatrix = covariate_assignment_matrix(
+            tie_model,
+            assignments,
+            covariate_reference,
+            alias_contrasts
+          )
+          aliasmatrix = aliasmatrix[,
+            attr(aliasmatrix, "assign") != 0L,
+            drop = FALSE
+          ]
         } else if (!is.null(splitplotdesign)) {
           if (is.null(advancedoptions$alias_tie_power)) {
             amodel2 = aliasmodel(model, 2)
@@ -1958,9 +2059,20 @@ gen_design = function(
           rowindextemp[seq_len(nrow(augmentdesign))] = 1
         }
         if (has_covariates) {
-          assignments = cbind(modeled_covariates, candidateset[rowindextemp, , drop = FALSE])
-          aliasmatrix = covariate_assignment_matrix(tie_model, assignments, covariate_reference, alias_contrasts)
-          aliasmatrix = aliasmatrix[, attr(aliasmatrix, "assign") != 0L, drop = FALSE]
+          assignments = cbind(
+            modeled_covariates,
+            candidateset[rowindextemp, , drop = FALSE]
+          )
+          aliasmatrix = covariate_assignment_matrix(
+            tie_model,
+            assignments,
+            covariate_reference,
+            alias_contrasts
+          )
+          aliasmatrix = aliasmatrix[,
+            attr(aliasmatrix, "assign") != 0L,
+            drop = FALSE
+          ]
         } else if (!is.null(splitplotdesign)) {
           if (is.null(advancedoptions$alias_tie_power)) {
             amodel2 = aliasmodel(model, 2)
@@ -2018,7 +2130,9 @@ gen_design = function(
     colnames(designmm) = blockedFactors
     designmm = designmm[, factors, drop = FALSE]
     rownames(designmm) = rownames(covariates)
-    if (optimality == "I") moment_matrix = moment_matrix[factors, factors, drop = FALSE]
+    if (optimality == "I") {
+      moment_matrix = moment_matrix[factors, factors, drop = FALSE]
+    }
   } else if (!splitplot) {
     colnames(designmm) = factors
   } else {
@@ -2038,11 +2152,20 @@ gen_design = function(
 
   if (has_covariates) {
     design = cbind(covariates, design)
-    fitted_matrix = covariate_assignment_matrix(model, design, covariate_reference, contrastslist)
-    if (!identical(colnames(designmm), colnames(fitted_matrix)) ||
-        !isTRUE(all.equal(as.vector(designmm), as.vector(fitted_matrix)))) {
-      stop("skpr: A model term changes when evaluated on the assigned runs. ",
-           "Use a fixed treatment transformation, such as I(dose^2) or poly(dose, 2, raw = TRUE).")
+    fitted_matrix = covariate_assignment_matrix(
+      model,
+      design,
+      covariate_reference,
+      contrastslist
+    )
+    if (
+      !identical(colnames(designmm), colnames(fitted_matrix)) ||
+        !isTRUE(all.equal(as.vector(designmm), as.vector(fitted_matrix)))
+    ) {
+      stop(
+        "skpr: A model term changes when evaluated on the assigned runs. ",
+        "Use a fixed treatment transformation, such as I(dose^2) or poly(dose, 2, raw = TRUE)."
+      )
     }
     designmm = fitted_matrix
     attr(design, "covariates") = covariates
@@ -2110,11 +2233,14 @@ gen_design = function(
     {
       AOptimality(designmm)
     },
-    error = function(e) {
-    }
+    error = function(e) {}
   )
   attr(design, "model_matrix") = designmm
-  attr(design, "generating_model") = if (has_covariates) generating_model else model
+  attr(design, "generating_model") = if (has_covariates) {
+    generating_model
+  } else {
+    model
+  }
   attr(design, "generating.criterion") = optimality
   attr(design, "generating.contrast") = contrasts
   attr(design, "contrastslist") = contrastslist
@@ -2137,7 +2263,7 @@ gen_design = function(
       rownames(design) = seq_len(nrow(design))
     }
     if (optimality == "I") {
-      if (all(!is.na(moment_matrix))) {
+      if (!anyNA(moment_matrix)) {
         colnames(moment_matrix) = colnames(designmm)
         rownames(moment_matrix) = colnames(designmm)
         attr(design, "moments.matrix") = moment_matrix
@@ -2149,7 +2275,7 @@ gen_design = function(
   } else {
     rownames(design) = rownames(splitPlotReplicateDesign)
     if (optimality == "I") {
-      if (all(!is.na(blocked_moment_matrix))) {
+      if (!anyNA(blocked_moment_matrix)) {
         colnames(blocked_moment_matrix) = colnames(designmm)
         rownames(blocked_moment_matrix) = colnames(designmm)
         attr(design, "moments.matrix") = blocked_moment_matrix
@@ -2185,7 +2311,7 @@ gen_design = function(
       }
       if (
         is.character(finalspddesign[, col]) &&
-          length(spd_fctr_levels[[col]] > 0)
+          length(spd_fctr_levels[[col]]) > 0
       ) {
         levels(design[, col]) = spd_fctr_levels[[col]]
       }
@@ -2220,8 +2346,16 @@ gen_design = function(
         attr(design, "correlation.matrix") = round(correlation.matrix, 8)
         if (amodel != model) {
           if (has_covariates) {
-            aliasmatrix = covariate_assignment_matrix(amodel, design, covariate_reference, alias_contrasts)
-            aliasmatrix = aliasmatrix[, attr(aliasmatrix, "assign") != 0L, drop = FALSE]
+            aliasmatrix = covariate_assignment_matrix(
+              amodel,
+              design,
+              covariate_reference,
+              alias_contrasts
+            )
+            aliasmatrix = aliasmatrix[,
+              attr(aliasmatrix, "assign") != 0L,
+              drop = FALSE
+            ]
           } else {
             aliasmatrix = suppressWarnings(model.matrix(
               aliasmodel(model, aliaspower),
@@ -2244,8 +2378,7 @@ gen_design = function(
         }
       }
     },
-    error = function(e) {
-    }
+    error = function(e) {}
   )
   if (!splitplot && !blocking) {
     tryCatch(
@@ -2260,16 +2393,27 @@ gen_design = function(
           inverse_information = chol2inv(chol(crossprod(designmm)))
           dimnames(inverse_information) = list(factors, factors)
           if (advancedoptions$g_efficiency_method == "custom") {
-            samples = covariate_assignment_matrix(model, advancedoptions$g_efficiency_samples,
-                                                  covariate_reference, contrastslist)
+            samples = covariate_assignment_matrix(
+              model,
+              advancedoptions$g_efficiency_samples,
+              covariate_reference,
+              contrastslist
+            )
             worst = max(rowSums((samples %*% inverse_information) * samples))
           } else {
             treatment_rows = seq_len(parts$count)
-            worst_by_run = vapply(seq_len(trials), function(run) {
-              return(max(covariate_prediction_variance(
-                parts, inverse_information, rep.int(run, parts$count), treatment_rows
-              )))
-            }, numeric(1))
+            worst_by_run = vapply(
+              seq_len(trials),
+              function(run) {
+                return(max(covariate_prediction_variance(
+                  parts,
+                  inverse_information,
+                  rep.int(run, parts$count),
+                  treatment_rows
+                )))
+              },
+              numeric(1)
+            )
             worst = max(worst_by_run)
           }
           attr(design, "G") = 100 * ncol(designmm) / (trials * worst)
@@ -2302,11 +2446,18 @@ gen_design = function(
         }
       },
       error = function(e) {
-        if (is.null(attr(design, "G"))) attr(design, "G") = NA
-        if (is.null(attr(design, "T"))) attr(design, "T") = NA
-        if (is.null(attr(design, "E"))) attr(design, "E") = NA
-        if (is.null(attr(design, "variance.matrix")))
+        if (is.null(attr(design, "G"))) {
+          attr(design, "G") = NA
+        }
+        if (is.null(attr(design, "T"))) {
+          attr(design, "T") = NA
+        }
+        if (is.null(attr(design, "E"))) {
+          attr(design, "E") = NA
+        }
+        if (is.null(attr(design, "variance.matrix"))) {
           attr(design, "variance.matrix") = NA
+        }
         if (is.null(attr(design, "I"))) attr(design, "I") = NA
       }
     )
@@ -2334,8 +2485,7 @@ gen_design = function(
           attr(design, "I") = NA_real_
         }
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
   } else if (blocking) {
     tryCatch(
@@ -2361,8 +2511,7 @@ gen_design = function(
           attr(design, "I") = NA_real_
         }
       },
-      error = function(e) {
-      }
+      error = function(e) {}
     )
   }
   if (is.null(attr(design, "I"))) {
@@ -2371,7 +2520,11 @@ gen_design = function(
 
   #Re-order factors so levels with the lowest number of factors come first
   # I designs retain the factor level order used for the saved region moments.
-  reorder_factors = if (has_covariates || optimality == "I") integer(0) else seq_along(design)
+  reorder_factors = if (has_covariates || optimality == "I") {
+    integer(0)
+  } else {
+    seq_along(design)
+  }
   for (i in reorder_factors) {
     if (!is.numeric(design[[i]])) {
       if (inherits(design[[i]], "factor")) {
@@ -2501,7 +2654,12 @@ gen_design = function(
     attr(design, "augmented") = FALSE
   }
   modelmatrix_cor = if (has_covariates) {
-    covariate_assignment_matrix(model, design, covariate_reference, contrastslist_cormat)
+    covariate_assignment_matrix(
+      model,
+      design,
+      covariate_reference,
+      contrastslist_cormat
+    )
   } else {
     model.matrix(model, design, contrasts.arg = contrastslist_cormat)
   }

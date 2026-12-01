@@ -26,11 +26,7 @@
 #'}
 normalize_design = function(design, augmented = NULL) {
   if (!is.null(augmented)) {
-    all_equal_classes = all(identical(
-      lapply(design, class),
-      unlist(lapply(augmented, class))
-    ))
-    if (!all_equal_classes) {
+    if (!identical(lapply(design, class), lapply(augmented, class))) {
       stop(
         "Design to be augmented and new design must have identical column classes"
       )

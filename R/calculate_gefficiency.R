@@ -56,7 +56,7 @@ calculate_gefficiency = function(
     }
     names(fulllist) = variables
     for (i in seq_len(length(names(factorvars)))) {
-      numberlevels = length(levels(run_matrix[[names(factorvars)[i]]]))
+      numberlevels = nlevels(run_matrix[[names(factorvars)[i]]])
       fulllist[[names(factorvars)[i]]] = factorvars[[names(factorvars)[i]]](
         numberlevels
       )[sample(seq_len(numberlevels), 1), , drop = TRUE]

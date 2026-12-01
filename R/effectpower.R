@@ -41,7 +41,7 @@ effectpower = function(
       dim(attr(RunMatrix, "model_matrix"))[2]
   }
   power = c(length(L))
-  for (j in 1:length(L)) {
+  for (j in seq_along(L)) {
     if (degrees[j] != 0) {
       power[j] = calculatepower(
         attr(RunMatrix, "model_matrix"),

@@ -190,8 +190,8 @@ eval_design_survival_mc = function(
     nointercept = TRUE
   }
   #Convert logical vectors to factors
-  for(i in seq_len(ncol(design))) {
-    if(is.logical(design[[i]])) {
+  for (i in seq_len(ncol(design))) {
+    if (is.logical(design[[i]])) {
       design[[i]] = as.factor(design[[i]])
     }
   }
@@ -359,9 +359,7 @@ eval_design_survival_mc = function(
     power_values = rep(0, ncol(model_matrix))
     if (interactive() && progress) {
       pb = progress::progress_bar$new(
-        format = sprintf(
-          "  Calculating Power [:bar] (:current/:total, :tick_rate sim/s) ETA: :eta"
-        ),
+        format = "  Calculating Power [:bar] (:current/:total, :tick_rate sim/s) ETA: :eta",
         total = nsim,
         clear = TRUE,
         width = 100
@@ -552,10 +550,8 @@ eval_design_survival_mc = function(
         }
     }
     power_estimates = run_search(seq_len(nsim), advancedoptions$GUI, args)
-    power_values = apply(
-      do.call("rbind", lapply(power_estimates, \(x) x$parameterpower)),
-      2,
-      sum
+    power_values = colSums(
+      do.call("rbind", lapply(power_estimates, \(x) x$parameterpower))
     ) /
       nsim
     pvals = do.call("rbind", lapply(power_estimates, \(x) x$pvals))

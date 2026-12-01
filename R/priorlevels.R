@@ -8,7 +8,7 @@
 priorlevels = function(levelvector) {
   sum = 0
   priors = c(0)
-  for (x in 1:length(levelvector)) {
+  for (x in seq_along(levelvector)) {
     sum = sum + levelvector[x]
     priors = c(priors, sum)
   }

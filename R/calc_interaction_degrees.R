@@ -42,7 +42,7 @@ calc_interaction_degrees = function(
   }
   splitterms = unlist(strsplit(character_model, split = " + ", fixed = TRUE))
   ismaineffect = rep(FALSE, length(splitterms))
-  ismaineffect[1:length(split_layers)] = TRUE
+  ismaineffect[seq_along(split_layers)] = TRUE
   names(ismaineffect) = splitterms
   interactions = list()
   if (max(split_layers) > 0) {
@@ -75,13 +75,13 @@ calc_interaction_degrees = function(
   }
   if (!nointercept) {
     degrees_of_freedom = rep(min(split_degrees), length(splitterms) + 1)
-    for (i in 1:length(split_layers)) {
+    for (i in seq_along(split_layers)) {
       degrees_of_freedom[i + 1] = split_degrees[split_layers[i] + 1]
     }
     names(degrees_of_freedom) = c("(Intercept)", splitterms)
   } else {
     degrees_of_freedom = rep(min(split_degrees), length(splitterms))
-    for (i in 1:length(split_layers)) {
+    for (i in seq_along(split_layers)) {
       degrees_of_freedom[i] = split_degrees[split_layers[i]]
     }
     names(degrees_of_freedom) = c(splitterms)

@@ -9,7 +9,7 @@ quad = function(formula) {
   variables = all.vars(formula)
   quadratic = paste(variables, collapse = " + ")
   quadratic = paste("~", quadratic, sep = "")
-  for (i in 1:length(variables)) {
+  for (i in seq_along(variables)) {
     for (j in i:length(variables)) {
       if (i == j) {
         quadratic = paste(

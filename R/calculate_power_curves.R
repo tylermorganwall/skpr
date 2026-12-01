@@ -254,7 +254,7 @@ calculate_power_curves = function(
         seed = recorded_seed,
         warn = attr(temp_design, "warn")
       )
-      if (all(!is.na(temp_design))) {
+      if (!anyNA(temp_design)) {
         attr(temp_design, "err") = NULL
         attr(temp_design, "warn") = NULL
 
@@ -338,8 +338,8 @@ calculate_power_curves = function(
   attr(all_results, "eval_warnings") = do.call("rbind", eval_warnings)
   class(all_results) = "data.frame"
   if (
-    !(length(find.package("ggplot2", quiet = TRUE)) > 0) &&
-      !(length(find.package("gridExtra", quiet = TRUE)) > 0) &&
+    (length(find.package("ggplot2", quiet = TRUE)) == 0) &&
+      (length(find.package("gridExtra", quiet = TRUE)) == 0) &&
       plot_results
   ) {
     warning("{ggplot2} and {gridExtra} package required for plotting results")

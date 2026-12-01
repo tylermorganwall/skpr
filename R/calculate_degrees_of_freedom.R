@@ -87,9 +87,7 @@ calculate_degrees_of_freedom = function(
       if (split_plot_structure) {
         if (length(layercols) > 0) {
           for (j in seq_len(length(layercols))) {
-            if (
-              is.numeric(run_matrix_processed[, layercols[j]])
-            ) {
+            if (is.numeric(run_matrix_processed[, layercols[j]])) {
               mtemp = mtemp - 1
             } else {
               cat_degrees = nrow(unique(run_matrix_processed[,
@@ -116,7 +114,7 @@ calculate_degrees_of_freedom = function(
               perl = TRUE
             ))
             if (any(higherorder_terms)) {
-              for (term in 1:length(higherorder_terms)) {
+              for (term in seq_along(higherorder_terms)) {
                 if (higherorder_terms[term]) {
                   interaction_cols[term] = gsub(
                     "I\\(",
@@ -192,9 +190,7 @@ calculate_degrees_of_freedom = function(
       if (split_plot_structure) {
         if (length(layercols) > 0) {
           for (j in seq_len(length(layercols))) {
-            if (
-              is.numeric(run_matrix_processed[, layercols[j]])
-            ) {
+            if (is.numeric(run_matrix_processed[, layercols[j]])) {
               mtemp = mtemp - 1
             } else {
               cat_degrees = nrow(unique(run_matrix_processed[,
@@ -222,7 +218,7 @@ calculate_degrees_of_freedom = function(
             perl = TRUE
           ))
           if (any(higherorder_terms)) {
-            for (term in 1:length(higherorder_terms)) {
+            for (term in seq_along(higherorder_terms)) {
               if (higherorder_terms[term]) {
                 interaction_cols[term] = gsub(
                   "I\\(",

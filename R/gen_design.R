@@ -57,6 +57,8 @@
 #' `candidateset`. By default, ordinary searches use closed-form moments when
 #' available and otherwise integrate over the convex hull for each combination of
 #' categorical levels. A supplied grid can describe a nonconvex prediction region.
+#' The I criterion averages fitted-mean prediction variance over this region,
+#' retaining all cross-moments in the coding used for the design search.
 #'@param parallel Default `FALSE`. If `TRUE`, the optimal design search will use all but one of the available cores.
 #' This can lead to a substantial speed-up in the search for complex designs. If the user wants to set the number of cores manually, they can do this by setting `options("cores")` to the desired number (e.g. `options("cores" = parallel::detectCores())`).
 #' NOTE: If you have installed BLAS libraries that include multicore support (e.g. Intel MKL that comes with Microsoft R Open), turning on parallel could result in reduced performance.
@@ -97,7 +99,6 @@
 #' region crosses the observed covariate rows with the treatment candidates.
 #' A treatment-only `high_resolution_candidate_set` replaces the treatment grid
 #' in this cross. A complete prediction grid specifies the covariate weights as well.
-#' Both searches zero off-diagonal moments involving categorical effects or their interactions.
 #'@return A data frame containing the run matrix for the optimal design. The returned data frame contains supplementary
 #'information in its attributes, which can be accessed with the [`get_attribute()`][skpr::get_attribute] and [`get_optimality()`][skpr::get_optimality] functions.
 #'@import doRNG future
@@ -696,7 +697,7 @@ gen_design = function(
           )
         ))
         combinedcand = cbind(
-          candidateset[1, , drop = FALSE],
+          candidateset[1, setdiff(names(candidateset), wholeplotterms), drop = FALSE],
           splitplotdesign[1, , drop = FALSE]
         )
         allcolnames = suppressWarnings(colnames(model.matrix(
@@ -1417,7 +1418,7 @@ gen_design = function(
       moment_matrix = get_moment_matrix(
         candidate_set_normalized = fullcandidatesetnorm,
         factors = colnames(candidatesetmm),
-        classvector = sapply(candidateset, inherits, c("factor", "character")),
+        contrastslist = contrastslist,
         model = model,
         moment_sample_density = moment_sample_density,
         high_resolution_candidate_set = high_resolution_candidate_set
@@ -1636,31 +1637,11 @@ gen_design = function(
         contrasts.arg = blockedContrastsList
       )
     }
-    levelvector = c(
-      sapply(lapply(splitplotdesign, unique), length),
-      sapply(lapply(candidateset, unique), length)
-    )
-    classvector = c(
-      sapply(lapply(splitplotdesign, unique), class) == "factor",
-      sapply(lapply(candidateset, unique), class) == "factor"
-    )
     if (length(interactionlist) == 0) {
       blockedFactors = c(
         colnames(blockedmodelmatrix),
         colnames(candidatesetmm)[-1]
       )
-      if (optimality == "I") {
-        blocked_moment_matrix = get_moment_matrix(
-          candidate_set_normalized = fullcandidatesetnorm,
-          factors = blockedFactors,
-          classvector = classvector,
-          model = model,
-          moment_sample_density = moment_sample_density,
-          high_resolution_candidate_set = high_resolution_candidate_set
-        )
-      } else {
-        blocked_moment_matrix = matrix(0, nrow = 0, ncol = 0)
-      }
     } else {
       blocked_interactions = colnames(blockedmodelmatrix)[grepl(
         ":",
@@ -1685,18 +1666,19 @@ gen_design = function(
         colnames(candidatesetmm)[-1],
         interactionnames
       )
-      if (optimality == "I") {
-        blocked_moment_matrix = get_moment_matrix(
-          candidate_set_normalized = fullcandidatesetnorm,
-          factors = blockedFactors,
-          classvector = classvector,
-          model = model,
-          moment_sample_density = moment_sample_density,
-          high_resolution_candidate_set = high_resolution_candidate_set
-        )
-      } else {
-        blocked_moment_matrix = matrix(0, nrow = 0, ncol = 0)
-      }
+    }
+    blocked_moment_matrix = matrix(numeric(), 0L, 0L)
+    if (optimality == "I") {
+      grid = high_resolution_candidate_set
+      # Fit whole-plot terms on the scale and level order used by their runs.
+      reference = as.list(fullcandidateset)
+      whole_names = intersect(names(splitplotdesign), names(reference))
+      reference[whole_names] = as.list(splitplotdesign[whole_names])
+      fullcandidatesetnorm[whole_names] = normalize_prediction_points(fullcandidateset[whole_names], reference)
+      if (is.data.frame(grid)) grid = normalize_prediction_points(grid[names(reference)], reference)
+      coding = utils::modifyList(as.list(contrastslist), as.list(blockedContrastsList))
+      blocked_moment_matrix = get_moment_matrix(model, blockedFactors, coding,
+        fullcandidatesetnorm, moment_sample_density, grid)
     }
     disallowedcombdf = disallowed_combinations(fullcandidatesetnorm)
     if (nrow(disallowedcombdf) > 0) {
@@ -2388,8 +2370,8 @@ gen_design = function(
   }
 
   #Re-order factors so levels with the lowest number of factors come first
-  # A covariate design retains the coding used to score each assignment.
-  reorder_factors = if (has_covariates) integer(0) else seq_along(design)
+  # I designs retain the factor level order used for the saved region moments.
+  reorder_factors = if (has_covariates || optimality == "I") integer(0) else seq_along(design)
   for (i in reorder_factors) {
     if (!is.numeric(design[[i]])) {
       if (inherits(design[[i]], "factor")) {

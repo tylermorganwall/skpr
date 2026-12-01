@@ -98,7 +98,9 @@ rows increases their weight. Include all modeled treatment and covariate columns
 to specify their joint distribution. The search still assigns treatments from
 \code{candidateset}. By default, ordinary searches use closed-form moments when
 available and otherwise integrate over the convex hull for each combination of
-categorical levels. A supplied grid can describe a nonconvex prediction region.}
+categorical levels. A supplied grid can describe a nonconvex prediction region.
+The I criterion averages fitted-mean prediction variance over this region,
+retaining all cross-moments in the coding used for the design search.}
 
 \item{parallel}{Default \code{FALSE}. If \code{TRUE}, the optimal design search will use all but one of the available cores.
 This can lead to a substantial speed-up in the search for complex designs. If the user wants to set the number of cores manually, they can do this by setting \code{options("cores")} to the desired number (e.g. \code{options("cores" = parallel::detectCores())}).
@@ -145,8 +147,7 @@ Both settings of \code{randomized} preserve the covariate rows. This option appl
 unblocked designs without augmentation. For I-optimality, the default prediction
 region crosses the observed covariate rows with the treatment candidates.
 A treatment-only \code{high_resolution_candidate_set} replaces the treatment grid
-in this cross. A complete prediction grid specifies the covariate weights as well.
-Both searches zero off-diagonal moments involving categorical effects or their interactions.}
+in this cross. A complete prediction grid specifies the covariate weights as well.}
 }
 \value{
 A data frame containing the run matrix for the optimal design. The returned data frame contains supplementary

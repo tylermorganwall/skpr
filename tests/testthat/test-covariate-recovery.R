@@ -246,10 +246,6 @@ for (categorical in c(FALSE, TRUE)) {
     }
     points = coded(region)
     moment = crossprod(points) / nrow(points)
-    if (categorical) {
-      oven_terms = startsWith(colnames(points), "oven1")
-      moment[outer(oven_terms, oven_terms, "|") & row(moment) != col(moment)] = 0
-    }
     scores = vapply(pair, function(d) {
       expect_equal(attr(d, "moments.matrix"), moment)
       score = sum(solve(crossprod(coded(d))) * moment)

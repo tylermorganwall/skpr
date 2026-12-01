@@ -32,6 +32,6 @@ A square moment matrix in model-column order.
 \description{
 Builds the I-optimality moment matrix from the supplied prediction
 rows or from numerical integration over the feasible region at each factor level.
-Factor-related off-diagonal moments are zero in both cases.
+All model-column products contribute, including categorical interactions.
 }
 \keyword{internal}

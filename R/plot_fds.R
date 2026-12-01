@@ -249,9 +249,8 @@ plot_fds = function(
   )
   contrastslist = contrast_info$contrastslist
   contrastslist_cormat = contrast_info$contrastslist_cormat
-  classvector = sapply(lapply(design, unique), class) == "factor"
 
-  if (is.na(candidate_set)) {
+  if (!is.data.frame(candidate_set)) {
     candidate_set = attr(skpr_output, "candidate_set")
   }
   if (is.null(candidate_set)) {
@@ -259,7 +258,6 @@ plot_fds = function(
       "If design was not originally generated with skpr, you must provide a `candidate_set` to compute fraction of design space plots."
     )
   }
-  normalized_candidate_set = normalize_design(candidate_set)
 
   candset_verts = candidate_set
   for (i in seq_len(ncol(candset_verts))) {
@@ -282,25 +280,12 @@ plot_fds = function(
 
   #Need to generate this here
   Iopt = attr(skpr_output, "I")
-  if (is.na(Iopt)) {
-    moment_matrix = get_moment_matrix(
-      design = design,
-      candidate_set_normalized = normalized_candidate_set,
-      factors = factors,
-      classvector = classvector,
-      model = model,
-      moment_sample_density = moment_sample_density,
-      high_resolution_candidate_set = high_resolution_candidate_set
-    )
-    if (!new_model) {
-      model_matrix_cor = attr(skpr_output, "model_matrix_cor")
-    } else {
-      model_matrix_cor = model.matrix(
-        model,
-        data = design,
-        contrasts.arg = temp_contrasts_list
-      )
-    }
+  if (new_model || is.data.frame(high_resolution_candidate_set) || !length(Iopt) || is.na(Iopt)) {
+    model = terms(model, data = design)
+    model_matrix_cor = model.matrix(model, normalize_design(design), contrasts.arg = temp_contrasts_list)
+    attr(design, "candidate_set") = candidate_set
+    moment_matrix = evaluation_moments(design, model, model_matrix_cor, temp_contrasts_list,
+                                       moment_sample_density, high_resolution_candidate_set)
     Iopt = calculate_i_optimality_safe(
       model_matrix_cor,
       moment_matrix,

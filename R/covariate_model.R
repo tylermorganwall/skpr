@@ -123,7 +123,6 @@ covariate_model = function(model, treatments, covariates, contrastslist, referen
     offsets = (group - 1L) * nrow(treatments),
     count = nrow(treatments),
     columns = colnames(fixed),
-    categorical_columns = categorical_model_columns(model, fixed),
     prediction_model = prediction_model
   ))
 }
@@ -155,7 +154,7 @@ covariate_moments = function(parts) {
   moment = rbind(cbind(fixed_moment, mixed_moment), cbind(t(mixed_moment), treatment_moment))
   columns = c(colnames(parts$fixed), colnames(parts$candidates))
   dimnames(moment) = list(columns, columns)
-  return(zero_categorical_moments(moment, parts$categorical_columns))
+  return(moment)
 }
 
 #' Start one fixed-column exchange search

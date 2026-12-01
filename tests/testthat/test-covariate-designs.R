@@ -205,8 +205,6 @@ test_that("treatment grids cross the schedule and joint grids retain their facto
   coding = list(oven = contr.treatment)
   points = model.matrix(model, joint, contrasts.arg = coding)
   expected = crossprod(points) / nrow(points)
-  categorical = grepl("oven", colnames(points), fixed = TRUE)
-  expected[outer(categorical, categorical, "|") & row(expected) != col(expected)] = 0
   # A differently ordered factor in the supplied grid still uses the search coding.
   joint$oven = factor(joint$oven, levels = rev(levels(schedule$oven)))
   for (prediction in list(NA, treatments, joint)) {

@@ -540,10 +540,6 @@ eval_design_mc = function(
 
   candidate_set = attr(design, "candidate_set")
 
-  if (!is.null(candidate_set)) {
-    normalized_candidate_set = normalize_design(candidate_set)
-  }
-
   #---------- Generating model matrix ----------#
   #Remove columns from variables not used in the model
   #Variables used later: contrastslist, contrastslist_cormat
@@ -1345,29 +1341,9 @@ eval_design_mc = function(
   attr(results, "anticoef") = anticoef
   attr(results, "z.matrix.list") = zlist
 
-  factors = colnames(model_matrix)
-  classvector = sapply(lapply(run_matrix_fully_processed, unique), class) ==
-    "factor"
-
-  if (
-    all(!is.na(attr(design, "moments.matrix"))) &&
-      all(!is.null(attr(design, "moments.matrix")))
-  ) {
-    moment_matrix = attr(design, "moments.matrix")
-  } else {
-    moment_matrix = get_moment_matrix(
-      design = run_matrix_fully_processed,
-      candidate_set_normalized = normalized_candidate_set,
-      factors = factors,
-      classvector = classvector,
-      model = model_processed,
-      moment_sample_density = moment_sample_density,
-      high_resolution_candidate_set = high_resolution_candidate_set
-    )
-  }
-  if (all(!is.na(moment_matrix))) {
-    attr(results, "moments.matrix") = moment_matrix
-  }
+  moment_matrix = evaluation_moments(design, model_processed, model_matrix, contrastslist,
+                                     moment_sample_density, high_resolution_candidate_set)
+  if (all(!is.na(moment_matrix))) attr(results, "moments.matrix") = moment_matrix
 
   if (glmfamilyname == "binomial") {
     pvalmat = attr(power_values, "pvals")
@@ -1478,7 +1454,7 @@ eval_design_mc = function(
     attr(results, "variance.matrix") = diag(nrow(model_matrix_cor))
     if (all(!is.na(moment_matrix))) {
       attr(results, "I") = IOptimality(
-        model_matrix_cor,
+        model_matrix,
         momentsMatrix = moment_matrix,
         blockedVar = diag(nrow(model_matrix_cor))
       )
@@ -1490,7 +1466,7 @@ eval_design_mc = function(
     attr(results, "variance.matrix") = V
     if (all(!is.na(moment_matrix))) {
       attr(results, "I") = IOptimality(
-        model_matrix_cor,
+        model_matrix,
         momentsMatrix = moment_matrix,
         blockedVar = V
       )

@@ -751,7 +751,19 @@ test_that("moment matrix comparison to JMP - quadratic with categorical", {
   expect_true(cor.test(jmp_mm, moment_matrix)$estimate > 0.999)
 })
 
-test_that("moment matrix comparison to JMP - quadratic categorical with X1+X2<=0", {
+# Both simplex contrasts have mean square one and are independent of X1/X2
+# on these common regions. Verify the full blocks first, then compare only
+# the entries covered by the original JMP fixture against that reference.
+expect_full_categorical_blocks = function(moment, jmp_mm, min_correlation) {
+  comparable = matrix(TRUE, nrow(moment), ncol(moment))
+  for (block in list(c(4, 9, 11), c(5, 10, 12))) {
+    expect_equal(unname(moment[block, block]), unname(moment[1:3, 1:3]))
+    comparable[block, block] = diag(TRUE, length(block))
+  }
+  expect_gt(cor(jmp_mm[comparable], moment[comparable]), min_correlation)
+}
+
+test_that("full categorical moment blocks from JMP continuous-region moments with X1+X2<=0", {
   # Extract JSL moment matrix
   jmp_mm = matrix(
     c(
@@ -963,7 +975,7 @@ test_that("moment matrix comparison to JMP - quadratic categorical with X1+X2<=0
   ]
 
   expect_true(all(dim(moment_matrix) == dim(jmp_mm)))
-  expect_true(cor.test(jmp_mm, moment_matrix)$estimate > 0.999)
+  expect_full_categorical_blocks(moment_matrix, jmp_mm, 0.999)
 
   expect_silent({
     des = gen_design(
@@ -1008,10 +1020,10 @@ test_that("moment matrix comparison to JMP - quadratic categorical with X1+X2<=0
   ]
 
   expect_true(all(dim(moment_matrix) == dim(jmp_mm)))
-  expect_true(cor.test(jmp_mm, moment_matrix)$estimate > 0.999)
+  expect_full_categorical_blocks(moment_matrix, jmp_mm, 0.999)
 })
 
-test_that("moment matrix comparison to JMP - quadratic categorical with X1+2*X2<=0", {
+test_that("full categorical moment blocks from JMP continuous-region moments with X1+2*X2<=0", {
   # Extract JSL moment matrix
   jmp_mm = matrix(
     c(
@@ -1225,7 +1237,7 @@ test_that("moment matrix comparison to JMP - quadratic categorical with X1+2*X2<
   ]
 
   expect_true(all(dim(moment_matrix) == dim(jmp_mm)))
-  expect_true(cor.test(jmp_mm, moment_matrix)$estimate > 0.98)
+  expect_full_categorical_blocks(moment_matrix, jmp_mm, 0.98)
 
   expect_silent({
     des = gen_design(
@@ -1270,7 +1282,7 @@ test_that("moment matrix comparison to JMP - quadratic categorical with X1+2*X2<
   ]
 
   expect_true(all(dim(moment_matrix) == dim(jmp_mm)))
-  expect_true(cor.test(jmp_mm, moment_matrix)$estimate > 0.99)
+  expect_full_categorical_blocks(moment_matrix, jmp_mm, 0.99)
 })
 
 #Finally, do one with an imbalance between the levels

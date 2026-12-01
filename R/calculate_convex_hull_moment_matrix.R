@@ -77,47 +77,11 @@ interpolate_convex_hull = function(
   ))
 }
 
-#' Identify model columns containing categorical effects
-#'
-#' Uses the fitted term assignments to identify both main effects and
-#' interactions in the model matrix supplied to the design search.
-#' @param model Expanded model terms.
-#' @param x Model matrix constructed from those terms.
-#' @return Names of model columns involving at least one categorical factor.
-#' @keywords internal
-#' @noRd
-categorical_model_columns = function(model, x) {
-  factors = attr(terms(model), "factors")
-  categorical = rownames(factors) %in% names(attr(x, "contrasts"))
-  if (!any(categorical)) return(character())
-  included = which(colSums(factors[categorical, , drop = FALSE]) > 0L)
-  return(colnames(x)[attr(x, "assign") %in% included])
-}
-
-#' Apply skpr's categorical convention to region moments
-#'
-#' The I-optimal exchange uses diagonal moments for categorical effects and
-#' their interactions. Apply this convention after integration over the region.
-#' @param moment Named matrix of integrated model-column products.
-#' @param columns Names of the categorical model columns.
-#' @return The moment matrix in its input column order.
-#' @keywords internal
-#' @noRd
-zero_categorical_moments = function(moment, columns) {
-  if (length(columns)) {
-    diagonal = diag(moment)
-    moment[columns, ] = 0
-    moment[, columns] = 0
-    diag(moment) = diagonal
-  }
-  return(moment)
-}
-
 #' @title Calculate the prediction-region moments for an I-optimal search
 #'
 #' @description Builds the I-optimality moment matrix from the supplied prediction
 #' rows or from numerical integration over the feasible region at each factor level.
-#' Factor-related off-diagonal moments are zero in both cases.
+#' All model-column products contribute, including categorical interactions.
 #'
 #' @param candidate_set Prediction points on the same numeric scale as the search.
 #' @param formula Default `~.`. Model formula specifying the terms.
@@ -145,17 +109,36 @@ gen_momentsmatrix_constrained = function(
   formula = terms(formula, data = candidate_set)
   candidate_set[factor_cols] = lapply(candidate_set[factor_cols], as.factor)
   if (is.null(contrastslist) && length(factor_cols)) {
-    contrastslist = setNames(rep(list(contr.simplex), length(factor_cols)), factor_cols)
+    contrastslist = setNames(
+      rep(list(contr.simplex), length(factor_cols)),
+      factor_cols
+    )
   }
-  contrastslist = contrastslist[intersect(names(contrastslist), all.vars(formula))]
+  contrastslist = contrastslist[intersect(
+    names(contrastslist),
+    all.vars(formula)
+  )]
 
+  # The JMP fixtures in test-moment-matrix-iopt.R motivated skpr's former
+  # convention of zeroing off-diagonal moments involving categorical terms.
+  # Keep the full cross-products when integrating over the prediction region.
+  # For a two-level contrast z = +/-1, z * (z*x) equals x at every point.
+  # On the uniform triangle x,y in [-1,1] with x+y <= 0, the (1, x) and
+  # (z, z*x) moments therefore both equal E[x] = -1/3.
+  # Zeroing those cross-moments can cause the I-score to misstate the
+  # mean prediction variance over the region, even on a very fine grid.
   if (user_provided_high_res_candidateset) {
     points = model.matrix(formula, candidate_set, contrasts.arg = contrastslist)
-    if (!nrow(points) || nrow(points) != nrow(candidate_set) || any(!is.finite(points))) {
-      stop("skpr: The prediction grid must contain complete, finite model rows.")
+    if (
+      !nrow(points) ||
+        nrow(points) != nrow(candidate_set) ||
+        !all(is.finite(points))
+    ) {
+      stop(
+        "skpr: The prediction grid must contain complete, finite model rows."
+      )
     }
-    return(zero_categorical_moments(crossprod(points) / nrow(points),
-                                    categorical_model_columns(formula, points)))
+    return(crossprod(points) / nrow(points))
   }
   if (length(numeric_cols) == 0) {
     stop(
@@ -211,10 +194,8 @@ gen_momentsmatrix_constrained = function(
     return(M)
   } else {
     M_acc = NA
-    # For categorical factors with disallowed combinations, we need to account for the
-    # reduced domain of the integral. We'll calculate a moment matrix as above for each
-    # factor level combination, weigh it by the total number of points, and sum it. That
-    # will give us the average prediction variance for the constrained region.
+    # Each feasible categorical combination contributes its full moment matrix
+    # in proportion to the volume of its continuous region.
     unique_combos = unique(candidate_set[, factor_cols, drop = FALSE])
 
     # We'll accumulate a weighted sum of sub-matrices
@@ -296,6 +277,6 @@ gen_momentsmatrix_constrained = function(
     if (colnames(M)[1] == "(Intercept)") {
       M = M / M[1, 1]
     }
-    return(zero_categorical_moments(M, categorical_model_columns(formula, Xsub)))
+    return(M)
   }
 }

@@ -223,12 +223,8 @@ eval_design = function(
       varianceratios[length(varianceratios)] = 1
     }
   }
-  input_design = design
   candidate_set = attr(design, "candidate_set")
 
-  if (!is.null(candidate_set)) {
-    normalized_candidate_set = normalize_design(candidate_set)
-  }
   args = list(...)
   if ("RunMatrix" %in% names(args)) {
     stop("skpr: RunMatrix argument deprecated. Use `design` instead.")
@@ -509,28 +505,10 @@ eval_design = function(
   attr(results, "alpha") = alpha
   attr(results, "contrastslist") = contrastslist
 
-  factors = colnames(modelmatrix_cor)
-  classvector = sapply(lapply(run_matrix_processed, unique), class) == "factor"
+  moment_matrix = evaluation_moments(design, model_processed, modelmatrix_cor, contrastslist_cormat,
+                                     moment_sample_density, high_resolution_candidate_set)
+  if (all(!is.na(moment_matrix))) attr(results, "moments.matrix") = moment_matrix
 
-  if (
-    all(!is.na(attr(input_design, "moments.matrix"))) &&
-      all(!is.null(attr(input_design, "moments.matrix")))
-  ) {
-    moment_matrix = attr(input_design, "moments.matrix")
-  } else {
-    moment_matrix = get_moment_matrix(
-      design = input_design,
-      candidate_set_normalized = normalized_candidate_set,
-      factors = factors,
-      classvector = classvector,
-      model = model_processed,
-      moment_sample_density = moment_sample_density,
-      high_resolution_candidate_set = high_resolution_candidate_set
-    )
-  }
-  if (all(!is.na(moment_matrix))) {
-    attr(results, "moments.matrix") = moment_matrix
-  }
   attr(results, "A") = AOptimality(modelmatrix_cor)
   attr(results, "candidate_set") = candidate_set
 

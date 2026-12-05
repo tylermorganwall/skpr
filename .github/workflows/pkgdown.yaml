@@ -21,7 +21,7 @@ jobs:
   coverage:
     name: Measure coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     outputs:
       artifact-id: ${{ steps.coverage-artifact.outputs.artifact-id }}
     steps:
@@ -40,10 +40,35 @@ jobs:
           needs: check
 
       - name: Build SVG and HTML report
-        run: >-
-          Rscript --vanilla .github/coverage.R
-          "$RUNNER_TEMP/coverage-install"
-          "$RUNNER_TEMP/coverage-report"
+        timeout-minutes: 105
+        env:
+          MAKEFLAGS: -j2
+        run: |
+          install_dir="$RUNNER_TEMP/coverage-install"
+          build_log="$RUNNER_TEMP/coverage-build.log"
+          echo "Starting the instrumented skpr build and test suite."
+          timeout --kill-after=30s 100m Rscript --vanilla .github/coverage.R \
+            "$install_dir" "$RUNNER_TEMP/coverage-report" >"$build_log" 2>&1 &
+          coverage_pid=$!
+          (
+            while sleep 60; do
+              echo "Coverage progress at $(date -u +%T)"
+              grep -E '^\*|^skpr Coverage:' "$build_log" | tail -n 4 || true
+              if [ -d "$install_dir" ]; then
+                find "$install_dir" -type f -name 'testthat.Rout*' -exec tail -n 5 {} \;
+              fi
+            done
+          ) &
+          progress_pid=$!
+          trap 'kill "$coverage_pid" "$progress_pid" 2>/dev/null || true' EXIT
+          if wait "$coverage_pid"; then
+            grep -F 'skpr Coverage:' "$build_log"
+          else
+            status=$?
+            echo "Coverage command exited with status $status (124 means timeout)."
+            tail -n 100 "$build_log"
+            exit "$status"
+          fi
 
       - name: Show failed test output
         if: failure()
@@ -58,7 +83,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-test-logs
-          path: ${{ runner.temp }}/coverage-install/**/*.Rout*
+          path: |
+            ${{ runner.temp }}/coverage-build.log
+            ${{ runner.temp }}/coverage-install/**/*.Rout*
           if-no-files-found: ignore
           retention-days: 14
 

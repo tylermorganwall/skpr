@@ -47,18 +47,18 @@ parameterpower = function(
     degrees = degrees_long
   }
 
+  model_matrix = attr(RunMatrix, "model_matrix")
+  matrix_solve = NULL
   power = c(length(q))
   for (j in seq_along(q)) {
     if (degrees[j] != 0) {
+      if (is.null(matrix_solve)) {
+        matrix_solve = solve_information_matrix(model_matrix, vinv)
+      }
       power[j] = calculatepower(
-        attr(RunMatrix, "model_matrix"),
+        model_matrix,
         q[[j]],
-        calcnoncentralparam(
-          attr(RunMatrix, "model_matrix"),
-          q[[j]],
-          anticoef,
-          vinv = vinv
-        ),
+        noncentrality_from_inverse(matrix_solve, q[[j]], anticoef),
         alpha,
         degrees[j]
       )

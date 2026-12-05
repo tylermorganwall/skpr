@@ -2,3 +2,11 @@ url: https://tylermorganwall.github.io/skpr/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [intro, reference, articles, tutorials, news, coverage]
+    right: [search, github]
+  components:
+    coverage:
+      text: Coverage
+      href: coverage/index.html

@@ -1,5 +1,6 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
-# Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
+name: pkgdown
+
 on:
   push:
     branches: [main, master]
@@ -9,20 +10,115 @@ on:
     types: [published]
   workflow_dispatch:
 
-name: pkgdown
+permissions:
+  contents: read
+
+concurrency:
+  group: pkgdown-${{ github.event_name == 'pull_request' && github.run_id || 'publish' }}
+  cancel-in-progress: false
 
 jobs:
-  pkgdown:
+  coverage:
+    name: Measure coverage
     runs-on: ubuntu-latest
-    # Only restrict concurrency for non-PR jobs
-    concurrency:
-      group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
-    env:
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-    permissions:
-      contents: write
+    timeout-minutes: 150
+    outputs:
+      artifact-id: ${{ steps.coverage-artifact.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          # covr 4.1.0, pinned to the upstream release commit.
+          extra-packages: github::r-lib/covr@97f4b1e0fdd9c4a68f7bf93ea9343bc3e42490ce, any::htmltools
+          needs: check
+
+      - name: Build SVG and HTML report
+        timeout-minutes: 135
+        env:
+          MAKEFLAGS: -j2
+          OPENBLAS_NUM_THREADS: 1
+          OMP_NUM_THREADS: 1
+          MKL_NUM_THREADS: 1
+          SKPR_TEST_PROGRESS: ${{ runner.temp }}/coverage-test-progress.log
+        run: |
+          install_dir="$RUNNER_TEMP/coverage-install"
+          build_log="$RUNNER_TEMP/coverage-build.log"
+          echo "Starting the instrumented skpr build and test suite."
+          Rscript --vanilla -e 'cat("BLAS:", extSoftVersion()[["BLAS"]], "\\n")'
+          timeout --kill-after=30s 130m Rscript --vanilla .github/coverage.R \
+            "$install_dir" "$RUNNER_TEMP/coverage-report" >"$build_log" 2>&1 &
+          coverage_pid=$!
+          (
+            while sleep 60; do
+              echo "Coverage progress at $(date -u +%T)"
+              grep -E '^\*|^skpr Coverage:' "$build_log" | tail -n 4 || true
+              if [ -f "$SKPR_TEST_PROGRESS" ]; then
+                tail -n 5 "$SKPR_TEST_PROGRESS"
+              fi
+              ps -C R,Rscript,g++,cc1plus,chrome,chromium,chrome-headless-shell \
+                -o pid,ppid,etime,time,%cpu,state,comm --sort=-pcpu | sed -n '1,10p' || true
+              if [ -d "$install_dir" ]; then
+                find "$install_dir" -type f -name 'testthat.Rout*' -exec tail -n 5 {} \;
+              fi
+            done
+          ) &
+          progress_pid=$!
+          trap 'kill "$coverage_pid" "$progress_pid" 2>/dev/null || true' EXIT
+          if wait "$coverage_pid"; then
+            grep -F 'skpr Coverage:' "$build_log"
+          else
+            status=$?
+            echo "Coverage command exited with status $status (124 means timeout)."
+            tail -n 100 "$build_log"
+            exit "$status"
+          fi
+
+      - name: Show failed test output
+        if: failure()
+        run: |
+          dir="$RUNNER_TEMP/coverage-install"
+          if [ -d "$dir" ]; then
+            find "$dir" -type f -name '*.Rout*' -print -exec tail -n 150 {} \;
+          fi
+
+      - name: Preserve failed test output
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-test-logs
+          path: |
+            ${{ runner.temp }}/coverage-build.log
+            ${{ runner.temp }}/coverage-test-progress.log
+            ${{ runner.temp }}/coverage-install/**/*.Rout*
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        id: coverage-artifact
+        with:
+          name: coverage-report
+          path: ${{ runner.temp }}/coverage-report/
+          if-no-files-found: error
+          retention-days: 30
+
+  pkgdown:
+    name: Build pkgdown site with coverage
+    needs: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      artifact-id: ${{ steps.site-artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -39,8 +135,49 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - name: Deploy to GitHub pages 🚀
-        if: github.event_name != 'pull_request'
+      - name: Add this run's coverage report
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          artifact-ids: ${{ needs.coverage.outputs.artifact-id }}
+          path: docs/coverage
+
+      - name: Verify the coverage links and assets
+        run: |
+          touch docs/.nojekyll
+          python3 .github/verify-coverage-site.py docs
+
+      - uses: actions/upload-artifact@v7
+        id: site-artifact
+        with:
+          name: pkgdown-site
+          path: docs/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Publish the combined site
+    needs: pkgdown
+    if: >-
+      github.repository == 'tylermorganwall/skpr' &&
+      github.event_name != 'pull_request' &&
+      (github.event_name == 'release' ||
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          artifact-ids: ${{ needs.pkgdown.outputs.artifact-id }}
+          path: docs
+
+      - name: Deploy to the existing GitHub Pages branch
         uses: JamesIves/github-pages-deploy-action@v4.4.1
         with:
           clean: false

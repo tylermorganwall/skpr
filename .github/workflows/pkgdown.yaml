@@ -21,7 +21,7 @@ jobs:
   coverage:
     name: Measure coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     outputs:
       artifact-id: ${{ steps.coverage-artifact.outputs.artifact-id }}
     steps:
@@ -40,20 +40,30 @@ jobs:
           needs: check
 
       - name: Build SVG and HTML report
-        timeout-minutes: 105
+        timeout-minutes: 135
         env:
           MAKEFLAGS: -j2
+          OPENBLAS_NUM_THREADS: 1
+          OMP_NUM_THREADS: 1
+          MKL_NUM_THREADS: 1
+          SKPR_TEST_PROGRESS: ${{ runner.temp }}/coverage-test-progress.log
         run: |
           install_dir="$RUNNER_TEMP/coverage-install"
           build_log="$RUNNER_TEMP/coverage-build.log"
           echo "Starting the instrumented skpr build and test suite."
-          timeout --kill-after=30s 100m Rscript --vanilla .github/coverage.R \
+          Rscript --vanilla -e 'cat("BLAS:", extSoftVersion()[["BLAS"]], "\\n")'
+          timeout --kill-after=30s 130m Rscript --vanilla .github/coverage.R \
             "$install_dir" "$RUNNER_TEMP/coverage-report" >"$build_log" 2>&1 &
           coverage_pid=$!
           (
             while sleep 60; do
               echo "Coverage progress at $(date -u +%T)"
               grep -E '^\*|^skpr Coverage:' "$build_log" | tail -n 4 || true
+              if [ -f "$SKPR_TEST_PROGRESS" ]; then
+                tail -n 5 "$SKPR_TEST_PROGRESS"
+              fi
+              ps -C R,Rscript,g++,cc1plus,chrome,chromium,chrome-headless-shell \
+                -o pid,ppid,etime,time,%cpu,state,comm --sort=-pcpu | sed -n '1,10p' || true
               if [ -d "$install_dir" ]; then
                 find "$install_dir" -type f -name 'testthat.Rout*' -exec tail -n 5 {} \;
               fi
@@ -85,6 +95,7 @@ jobs:
           name: coverage-test-logs
           path: |
             ${{ runner.temp }}/coverage-build.log
+            ${{ runner.temp }}/coverage-test-progress.log
             ${{ runner.temp }}/coverage-install/**/*.Rout*
           if-no-files-found: ignore
           retention-days: 14

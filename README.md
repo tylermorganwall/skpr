@@ -7,6 +7,7 @@
 Status](https://travis-ci.org/tylermorganwall/skpr.svg?branch=master)](https://travis-ci.org/tylermorganwall/skpr)
 [![CRAN_Status_Badge](http://www.r-pkg.org/badges/version-ago/skpr)](https://cran.r-project.org/package=skpr)
 [![R-CMD-check](https://github.com/tylermorganwall/skpr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tylermorganwall/skpr/actions/workflows/R-CMD-check.yaml)
+[![Test coverage](https://tylermorganwall.github.io/skpr/coverage/coverage.svg)](https://tylermorganwall.github.io/skpr/coverage/index.html)
 <!-- badges: end -->
 
 <img src="man/figures/vidguigif.gif" ></img>

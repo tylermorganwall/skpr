@@ -71,8 +71,8 @@ design
 #> 20  100    20000     -5    B
 #> 21  500    10000    -10    A
 #> 22  100    20000    -10    B
-#> 23  100    10000     -5    B
-#> 24  500    10000     -5    B
+#> 23  500    10000     -5    B
+#> 24  100    10000     -5    B
 if(skpr:::run_documentation()) {
 #Normalized design
 normalize_design(design)
@@ -100,6 +100,6 @@ normalize_design(design)
 #> 20   -1        1      1    B
 #> 21    1       -1     -1    A
 #> 22   -1        1     -1    B
-#> 23   -1       -1      1    B
-#> 24    1       -1      1    B
+#> 23    1       -1      1    B
+#> 24   -1       -1      1    B
 ```

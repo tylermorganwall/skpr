@@ -35,23 +35,23 @@ calculate_power_curves(trials=seq(50,150,by=20),
 }
 
 #>      parameter               type power trials effectsize_low effectsize_high
-#> 1  (Intercept)    effect.power.mc  0.85     50            0.5             0.9
-#> 2            x    effect.power.mc  0.80     50            0.5             0.9
-#> 3            y    effect.power.mc  0.81     50            0.5             0.9
-#> 4  (Intercept) parameter.power.mc  0.85     50            0.5             0.9
-#> 5            x parameter.power.mc  0.80     50            0.5             0.9
-#> 6            y parameter.power.mc  0.81     50            0.5             0.9
-#> 7  (Intercept)    effect.power.mc  0.99     70            0.5             0.9
-#> 8            x    effect.power.mc  0.95     70            0.5             0.9
-#> 9            y    effect.power.mc  0.95     70            0.5             0.9
-#> 10 (Intercept) parameter.power.mc  0.99     70            0.5             0.9
-#> 11           x parameter.power.mc  0.95     70            0.5             0.9
-#> 12           y parameter.power.mc  0.95     70            0.5             0.9
-#> 13 (Intercept)    effect.power.mc  0.99     90            0.5             0.9
-#> 14           x    effect.power.mc  0.99     90            0.5             0.9
+#> 1  (Intercept)    effect.power.mc  0.90     50            0.5             0.9
+#> 2            x    effect.power.mc  0.84     50            0.5             0.9
+#> 3            y    effect.power.mc  0.84     50            0.5             0.9
+#> 4  (Intercept) parameter.power.mc  0.90     50            0.5             0.9
+#> 5            x parameter.power.mc  0.84     50            0.5             0.9
+#> 6            y parameter.power.mc  0.84     50            0.5             0.9
+#> 7  (Intercept)    effect.power.mc  0.98     70            0.5             0.9
+#> 8            x    effect.power.mc  0.97     70            0.5             0.9
+#> 9            y    effect.power.mc  0.93     70            0.5             0.9
+#> 10 (Intercept) parameter.power.mc  0.98     70            0.5             0.9
+#> 11           x parameter.power.mc  0.97     70            0.5             0.9
+#> 12           y parameter.power.mc  0.93     70            0.5             0.9
+#> 13 (Intercept)    effect.power.mc  0.98     90            0.5             0.9
+#> 14           x    effect.power.mc  1.00     90            0.5             0.9
 #> 15           y    effect.power.mc  0.99     90            0.5             0.9
-#> 16 (Intercept) parameter.power.mc  0.99     90            0.5             0.9
-#> 17           x parameter.power.mc  0.99     90            0.5             0.9
+#> 16 (Intercept) parameter.power.mc  0.98     90            0.5             0.9
+#> 17           x parameter.power.mc  1.00     90            0.5             0.9
 #> 18           y parameter.power.mc  0.99     90            0.5             0.9
 #> 19 (Intercept)    effect.power.mc  0.99    110            0.5             0.9
 #> 20           x    effect.power.mc  1.00    110            0.5             0.9
@@ -71,30 +71,30 @@ calculate_power_curves(trials=seq(50,150,by=20),
 #> 34 (Intercept) parameter.power.mc  1.00    150            0.5             0.9
 #> 35           x parameter.power.mc  1.00    150            0.5             0.9
 #> 36           y parameter.power.mc  1.00    150            0.5             0.9
-#> 37 (Intercept)    effect.power.mc  0.90     50            0.6             0.9
-#> 38           x    effect.power.mc  0.63     50            0.6             0.9
-#> 39           y    effect.power.mc  0.63     50            0.6             0.9
-#> 40 (Intercept) parameter.power.mc  0.90     50            0.6             0.9
-#> 41           x parameter.power.mc  0.63     50            0.6             0.9
-#> 42           y parameter.power.mc  0.63     50            0.6             0.9
-#> 43 (Intercept)    effect.power.mc  0.99     70            0.6             0.9
-#> 44           x    effect.power.mc  0.78     70            0.6             0.9
-#> 45           y    effect.power.mc  0.85     70            0.6             0.9
-#> 46 (Intercept) parameter.power.mc  0.99     70            0.6             0.9
-#> 47           x parameter.power.mc  0.78     70            0.6             0.9
-#> 48           y parameter.power.mc  0.85     70            0.6             0.9
-#> 49 (Intercept)    effect.power.mc  0.98     90            0.6             0.9
-#> 50           x    effect.power.mc  0.92     90            0.6             0.9
+#> 37 (Intercept)    effect.power.mc  0.95     50            0.6             0.9
+#> 38           x    effect.power.mc  0.61     50            0.6             0.9
+#> 39           y    effect.power.mc  0.73     50            0.6             0.9
+#> 40 (Intercept) parameter.power.mc  0.95     50            0.6             0.9
+#> 41           x parameter.power.mc  0.61     50            0.6             0.9
+#> 42           y parameter.power.mc  0.73     50            0.6             0.9
+#> 43 (Intercept)    effect.power.mc  0.97     70            0.6             0.9
+#> 44           x    effect.power.mc  0.76     70            0.6             0.9
+#> 45           y    effect.power.mc  0.84     70            0.6             0.9
+#> 46 (Intercept) parameter.power.mc  0.97     70            0.6             0.9
+#> 47           x parameter.power.mc  0.76     70            0.6             0.9
+#> 48           y parameter.power.mc  0.84     70            0.6             0.9
+#> 49 (Intercept)    effect.power.mc  0.99     90            0.6             0.9
+#> 50           x    effect.power.mc  0.95     90            0.6             0.9
 #> 51           y    effect.power.mc  0.94     90            0.6             0.9
-#> 52 (Intercept) parameter.power.mc  0.98     90            0.6             0.9
-#> 53           x parameter.power.mc  0.92     90            0.6             0.9
+#> 52 (Intercept) parameter.power.mc  0.99     90            0.6             0.9
+#> 53           x parameter.power.mc  0.95     90            0.6             0.9
 #> 54           y parameter.power.mc  0.94     90            0.6             0.9
 #> 55 (Intercept)    effect.power.mc  1.00    110            0.6             0.9
 #> 56           x    effect.power.mc  0.99    110            0.6             0.9
-#> 57           y    effect.power.mc  0.98    110            0.6             0.9
+#> 57           y    effect.power.mc  0.97    110            0.6             0.9
 #> 58 (Intercept) parameter.power.mc  1.00    110            0.6             0.9
 #> 59           x parameter.power.mc  0.99    110            0.6             0.9
-#> 60           y parameter.power.mc  0.98    110            0.6             0.9
+#> 60           y parameter.power.mc  0.97    110            0.6             0.9
 #> 61 (Intercept)    effect.power.mc  1.00    130            0.6             0.9
 #> 62           x    effect.power.mc  0.95    130            0.6             0.9
 #> 63           y    effect.power.mc  0.96    130            0.6             0.9
@@ -103,10 +103,10 @@ calculate_power_curves(trials=seq(50,150,by=20),
 #> 66           y parameter.power.mc  0.96    130            0.6             0.9
 #> 67 (Intercept)    effect.power.mc  1.00    150            0.6             0.9
 #> 68           x    effect.power.mc  0.99    150            0.6             0.9
-#> 69           y    effect.power.mc  0.99    150            0.6             0.9
+#> 69           y    effect.power.mc  1.00    150            0.6             0.9
 #> 70 (Intercept) parameter.power.mc  1.00    150            0.6             0.9
 #> 71           x parameter.power.mc  0.99    150            0.6             0.9
-#> 72           y parameter.power.mc  0.99    150            0.6             0.9
+#> 72           y parameter.power.mc  1.00    150            0.6             0.9
 #>    random_seed
 #> 1          123
 #> 2          123
@@ -180,7 +180,5 @@ calculate_power_curves(trials=seq(50,150,by=20),
 #> 70         123
 #> 71         123
 #> 72         123
-#> Power curve generation captured the following warning/error messages:
-#> Function   | Type | N | Message
-#> Evaluation | Warn | 1 | Message: 'skpr: Partial or complete separation likely detected in the binomial Monte Carlo simulation. Increase the number of runs in the design or decrease the number of model parameters to improve power.'
+#> No errors or warnings encountered during power curve generation!
 ```

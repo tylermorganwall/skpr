@@ -9,7 +9,7 @@ trial counts. This function takes a"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">skpr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,6 +18,7 @@ trial counts. This function takes a"></head><body>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../coverage/index.html">Coverage</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/tylermorganwall/skpr/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -155,34 +156,34 @@ be provided in <code>eval_args</code>.</p></dd>
 <span class="r-plt img"><img src="calculate_power_curves-1.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              parameter            type     power trials effectsize random_seed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18         (Intercept)    effect.power 0.3297088     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19           brew_temp    effect.power 0.3248373     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19           brew_temp    effect.power 0.3297088     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20            altitude    effect.power 0.3297088     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21            bean_sun    effect.power 0.1599775     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21            bean_sun    effect.power 0.1615894     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22  brew_temp:altitude    effect.power 0.3248373     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23  brew_temp:bean_sun    effect.power 0.1615894     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23  brew_temp:bean_sun    effect.power 0.1599775     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24   altitude:bean_sun    effect.power 0.1599775     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25         (Intercept) parameter.power 0.3297088     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26           brew_temp parameter.power 0.3248373     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26           brew_temp parameter.power 0.3297088     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27            altitude parameter.power 0.3297088     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28           bean_sun1 parameter.power 0.1884952     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28           bean_sun1 parameter.power 0.1904301     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 29           bean_sun2 parameter.power 0.1904301     15          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30  brew_temp:altitude parameter.power 0.3248373     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31 brew_temp:bean_sun1 parameter.power 0.1910869     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32 brew_temp:bean_sun2 parameter.power 0.1910869     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33  altitude:bean_sun1 parameter.power 0.1884952     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34  altitude:bean_sun2 parameter.power 0.1904301     15          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35         (Intercept)    effect.power 0.4856389     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 brew_temp:bean_sun1 parameter.power 0.1884952     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 brew_temp:bean_sun2 parameter.power 0.1904301     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33  altitude:bean_sun1 parameter.power 0.1904301     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34  altitude:bean_sun2 parameter.power 0.1884952     15          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35         (Intercept)    effect.power 0.4925015     20          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 36           brew_temp    effect.power 0.4856389     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37            altitude    effect.power 0.4856389     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38            bean_sun    effect.power 0.2583789     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37            altitude    effect.power 0.5043659     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38            bean_sun    effect.power 0.2442853     20          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 39  brew_temp:altitude    effect.power 0.4856389     20          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 40  brew_temp:bean_sun    effect.power 0.2447062     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41   altitude:bean_sun    effect.power 0.2447062     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42         (Intercept) parameter.power 0.4856389     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41   altitude:bean_sun    effect.power 0.2483340     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42         (Intercept) parameter.power 0.4925015     20          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 43           brew_temp parameter.power 0.4856389     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44            altitude parameter.power 0.4856389     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45           bean_sun1 parameter.power 0.2808081     20          1         123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46           bean_sun2 parameter.power 0.2940421     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44            altitude parameter.power 0.5043659     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45           bean_sun1 parameter.power 0.2633521     20          1         123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46           bean_sun2 parameter.power 0.2839863     20          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 47  brew_temp:altitude parameter.power 0.4856389     20          1         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000; font-weight: bold;">Power curve generation captured the following warning/error messages:</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB; font-weight: bold;">Function   | Type | N | Message</span></span>
@@ -244,36 +245,36 @@ be provided in <code>eval_args</code>.</p></dd>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="calculate_power_curves-3.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      parameter               type power trials effectsize_low effectsize_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  (Intercept)    effect.power.mc  0.85     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    brew_temp    effect.power.mc  0.64     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     altitude    effect.power.mc  0.62     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     bean_sun    effect.power.mc  0.24     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  (Intercept) parameter.power.mc  0.85     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    brew_temp parameter.power.mc  0.64     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     altitude parameter.power.mc  0.62     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8    bean_sun1 parameter.power.mc  0.23     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9    bean_sun2 parameter.power.mc  0.34     50            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 (Intercept)    effect.power.mc  0.94     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11   brew_temp    effect.power.mc  0.69     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12    altitude    effect.power.mc  0.79     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13    bean_sun    effect.power.mc  0.41     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 (Intercept) parameter.power.mc  0.94     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15   brew_temp parameter.power.mc  0.69     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16    altitude parameter.power.mc  0.79     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17   bean_sun1 parameter.power.mc  0.34     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18   bean_sun2 parameter.power.mc  0.52     60            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 (Intercept)    effect.power.mc  0.95     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20   brew_temp    effect.power.mc  0.90     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21    altitude    effect.power.mc  0.87     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22    bean_sun    effect.power.mc  0.46     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 (Intercept) parameter.power.mc  0.95     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24   brew_temp parameter.power.mc  0.90     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25    altitude parameter.power.mc  0.87     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  (Intercept)    effect.power.mc  0.82     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    brew_temp    effect.power.mc  0.65     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     altitude    effect.power.mc  0.65     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     bean_sun    effect.power.mc  0.17     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  (Intercept) parameter.power.mc  0.82     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    brew_temp parameter.power.mc  0.65     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     altitude parameter.power.mc  0.65     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    bean_sun1 parameter.power.mc  0.21     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    bean_sun2 parameter.power.mc  0.32     50            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 (Intercept)    effect.power.mc  0.92     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11   brew_temp    effect.power.mc  0.75     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12    altitude    effect.power.mc  0.72     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13    bean_sun    effect.power.mc  0.39     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 (Intercept) parameter.power.mc  0.92     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15   brew_temp parameter.power.mc  0.75     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16    altitude parameter.power.mc  0.72     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17   bean_sun1 parameter.power.mc  0.37     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18   bean_sun2 parameter.power.mc  0.44     60            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 (Intercept)    effect.power.mc  0.97     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20   brew_temp    effect.power.mc  0.74     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21    altitude    effect.power.mc  0.85     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22    bean_sun    effect.power.mc  0.35     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 (Intercept) parameter.power.mc  0.97     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24   brew_temp parameter.power.mc  0.74     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25    altitude parameter.power.mc  0.85     70            0.6             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 26   bean_sun1 parameter.power.mc  0.44     70            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27   bean_sun2 parameter.power.mc  0.55     70            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27   bean_sun2 parameter.power.mc  0.51     70            0.6             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 28 (Intercept)    effect.power.mc  0.99     80            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29   brew_temp    effect.power.mc  0.89     80            0.6             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30    altitude    effect.power.mc  0.86     80            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29   brew_temp    effect.power.mc  0.90     80            0.6             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30    altitude    effect.power.mc  0.89     80            0.6             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    random_seed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1          123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2          123</span>
@@ -320,36 +321,36 @@ be provided in <code>eval_args</code>.</p></dd>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="calculate_power_curves-4.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      parameter               type power trials effectsize_low effectsize_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  (Intercept)    effect.power.mc  0.71     50            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  (Intercept)    effect.power.mc  0.67     50            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    brew_temp    effect.power.mc  0.78     50            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3     altitude    effect.power.mc  0.76     50            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     bean_sun    effect.power.mc  0.41     50            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  (Intercept) parameter.power.mc  0.71     50            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     bean_sun    effect.power.mc  0.40     50            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  (Intercept) parameter.power.mc  0.67     50            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6    brew_temp parameter.power.mc  0.78     50            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7     altitude parameter.power.mc  0.76     50            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8    bean_sun1 parameter.power.mc  0.39     50            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9    bean_sun2 parameter.power.mc  0.61     50            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 (Intercept)    effect.power.mc  0.90     60            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    bean_sun1 parameter.power.mc  0.49     50            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    bean_sun2 parameter.power.mc  0.50     50            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 (Intercept)    effect.power.mc  0.81     60            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11   brew_temp    effect.power.mc  0.88     60            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12    altitude    effect.power.mc  0.90     60            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13    bean_sun    effect.power.mc  0.56     60            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 (Intercept) parameter.power.mc  0.90     60            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13    bean_sun    effect.power.mc  0.45     60            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 (Intercept) parameter.power.mc  0.81     60            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15   brew_temp parameter.power.mc  0.88     60            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16    altitude parameter.power.mc  0.90     60            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17   bean_sun1 parameter.power.mc  0.58     60            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18   bean_sun2 parameter.power.mc  0.66     60            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 (Intercept)    effect.power.mc  0.95     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20   brew_temp    effect.power.mc  0.96     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21    altitude    effect.power.mc  0.93     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22    bean_sun    effect.power.mc  0.59     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 (Intercept) parameter.power.mc  0.95     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24   brew_temp parameter.power.mc  0.96     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25    altitude parameter.power.mc  0.93     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26   bean_sun1 parameter.power.mc  0.65     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27   bean_sun2 parameter.power.mc  0.69     70            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28 (Intercept)    effect.power.mc  0.95     80            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29   brew_temp    effect.power.mc  0.96     80            0.5             0.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30    altitude    effect.power.mc  0.96     80            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17   bean_sun1 parameter.power.mc  0.55     60            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18   bean_sun2 parameter.power.mc  0.52     60            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 (Intercept)    effect.power.mc  0.98     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20   brew_temp    effect.power.mc  0.90     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21    altitude    effect.power.mc  0.95     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22    bean_sun    effect.power.mc  0.67     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 (Intercept) parameter.power.mc  0.98     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24   brew_temp parameter.power.mc  0.90     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25    altitude parameter.power.mc  0.95     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26   bean_sun1 parameter.power.mc  0.64     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27   bean_sun2 parameter.power.mc  0.76     70            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 (Intercept)    effect.power.mc  0.97     80            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29   brew_temp    effect.power.mc  0.95     80            0.5             0.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30    altitude    effect.power.mc  0.97     80            0.5             0.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    random_seed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1          123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2          123</span>
@@ -383,7 +384,7 @@ be provided in <code>eval_args</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30         123</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000; font-weight: bold;">Power curve generation captured the following warning/error messages:</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB; font-weight: bold;">Function   | Type | N | Message</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Evaluation | Warn | 2 | Message:</span> '<span style="color: #BB00BB;">skpr: Partial or complete separation likely detected in the binomial Monte Carlo simulation. Increase the number of runs in the design or decrease the number of model parameters to improve power.</span>'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Evaluation | Warn | 3 | Message:</span> '<span style="color: #BB00BB;">skpr: Partial or complete separation likely detected in the binomial Monte Carlo simulation. Increase the number of runs in the design or decrease the number of model parameters to improve power.</span>'</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -9,6 +9,10 @@
 #'@return The non-centrality parameter for the F test
 #'@keywords internal
 calcnoncentralparam = function(X, L, b, vinv = NULL) {
+  noncentrality_from_inverse(solve_information_matrix(X, vinv), L, b)
+}
+
+solve_information_matrix = function(X, vinv) {
   if (is.null(vinv)) {
     vinv = diag(nrow(X))
   }
@@ -24,5 +28,9 @@ calcnoncentralparam = function(X, L, b, vinv = NULL) {
       as.character(matrix_solve)
     ))
   }
+  return(matrix_solve)
+}
+
+noncentrality_from_inverse = function(matrix_solve, L, b) {
   return(t(L %*% b) %*% solve(L %*% matrix_solve %*% t(L)) %*% L %*% b)
 }

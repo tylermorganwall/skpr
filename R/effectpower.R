@@ -40,18 +40,18 @@ effectpower = function(
     degrees[is.na(degrees)] = dim(attr(RunMatrix, "model_matrix"))[1] -
       dim(attr(RunMatrix, "model_matrix"))[2]
   }
+  model_matrix = attr(RunMatrix, "model_matrix")
+  matrix_solve = NULL
   power = c(length(L))
   for (j in seq_along(L)) {
     if (degrees[j] != 0) {
+      if (is.null(matrix_solve)) {
+        matrix_solve = solve_information_matrix(model_matrix, vinv)
+      }
       power[j] = calculatepower(
-        attr(RunMatrix, "model_matrix"),
+        model_matrix,
         L[[j]],
-        calcnoncentralparam(
-          attr(RunMatrix, "model_matrix"),
-          L[[j]],
-          anticoef,
-          vinv = vinv
-        ),
+        noncentrality_from_inverse(matrix_solve, L[[j]], anticoef),
         alpha,
         degrees[j]
       )
